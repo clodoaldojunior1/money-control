@@ -8,7 +8,6 @@ import Fab from "@mui/material/Fab";
 import Snackbar from "@mui/material/Snackbar";
 import Button from "@mui/material/Button";
 import Avatar from "@mui/material/Avatar";
-import Chip from "@mui/material/Chip";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import { useTheme, alpha } from "@mui/material/styles";
@@ -16,7 +15,6 @@ import { alphas } from "../../theme/tokens";
 import { diaPorExtenso } from "../../lib/periodo";
 
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
-import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
 import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
@@ -28,8 +26,6 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
-import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
-import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 
 import { useColorMode } from "../../context/ColorModeProvider";
@@ -55,17 +51,6 @@ const TABS = [
   { value: "gastos", label: "Gastos", icon: ReceiptLongRoundedIcon },
   { value: "materiais", label: "Materiais", icon: Inventory2RoundedIcon },
   { value: "agenda", label: "Agenda", icon: EventRoundedIcon },
-];
-
-const MENU_ITEMS = [
-  { value: "home", label: "Início", icon: HomeRoundedIcon },
-  { value: "gastos", label: "Gastos", icon: ReceiptLongRoundedIcon },
-  { value: "agenda", label: "Agenda", icon: EventRoundedIcon },
-  { value: "entradas", label: "Entradas", icon: TrendingUpRoundedIcon },
-  { value: "materiais", label: "Materiais", icon: Inventory2RoundedIcon },
-  { value: "clientes", label: "Clientes", icon: GroupsRoundedIcon, soon: true },
-  { value: "relatorios", label: "Relatórios", icon: BarChartRoundedIcon, soon: true },
-  { value: "config", label: "Configurações", icon: SettingsRoundedIcon },
 ];
 
 // Chaveado pelo tipo de sheet (não pela aba) para não divergir do
@@ -146,9 +131,6 @@ export function AppShell() {
           <HeaderIconButton aria-label="Alternar tema" onClick={toggleColorMode}>
             {isDark ? <LightModeRoundedIcon sx={{ fontSize: 18 }} /> : <DarkModeRoundedIcon sx={{ fontSize: 18 }} />}
           </HeaderIconButton>
-          <HeaderIconButton aria-label="Notificações">
-            <NotificationsNoneRoundedIcon sx={{ fontSize: 18 }} />
-          </HeaderIconButton>
         </Stack>
 
         {/* Content */}
@@ -223,45 +205,31 @@ export function AppShell() {
               </Avatar>
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 16 }}>{conta.nome}</Typography>
-                <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
-                  {[conta.studio, "Plano Pro"].filter(Boolean).join(" · ")}
-                </Typography>
+                {conta.studio && (
+                  <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>{conta.studio}</Typography>
+                )}
               </Box>
             </Stack>
             <Box sx={{ height: "1px", backgroundColor: t.divider, mb: 1.5 }} />
 
+            {/* As cinco abas do dia a dia estão na barra de baixo; o drawer só
+                guarda o que não cabe nela. */}
             <Stack component="nav" spacing={0.5}>
-              {MENU_ITEMS.map(({ value, label, icon: Icon, soon }) => {
-                const active = tab === value;
-                return (
-                  <Button
-                    key={value}
-                    onClick={soon ? undefined : () => { setTab(value); closeDrawer(); }}
-                    disabled={soon}
-                    startIcon={<Icon sx={{ fontSize: 20 }} />}
-                    sx={{
-                      justifyContent: "flex-start", gap: 0.5, px: 1.75, py: 1.25,
-                      color: active ? t.accent : t.text,
-                      backgroundColor: active ? alpha(t.accent, alphas.wash) : "transparent",
-                      "&.Mui-disabled": { color: t.neutral[500] },
-                    }}
-                  >
-                    <Box component="span" sx={{ flex: 1, textAlign: "left" }}>{label}</Box>
-                    {soon && <Chip label="Em breve" size="small" sx={{ height: 18, fontSize: 10, backgroundColor: t.neutral[100], color: t.neutral[800] }} />}
-                  </Button>
-                );
-              })}
+              <Button
+                onClick={() => { setTab("config"); closeDrawer(); }}
+                startIcon={<SettingsRoundedIcon sx={{ fontSize: 20 }} />}
+                sx={{
+                  justifyContent: "flex-start", gap: 0.5, px: 1.75, py: 1.25,
+                  color: tab === "config" ? t.accent : t.text,
+                  backgroundColor: tab === "config" ? alpha(t.accent, alphas.wash) : "transparent",
+                }}
+              >
+                <Box component="span" sx={{ flex: 1, textAlign: "left" }}>Configurações</Box>
+              </Button>
             </Stack>
 
             <Box sx={{ mt: "auto", display: "flex", flexDirection: "column", gap: 1 }}>
               <Box sx={{ height: "1px", backgroundColor: t.divider }} />
-              <Button
-                onClick={toggleColorMode}
-                startIcon={isDark ? <LightModeRoundedIcon sx={{ fontSize: 19 }} /> : <DarkModeRoundedIcon sx={{ fontSize: 19 }} />}
-                sx={{ justifyContent: "flex-start", px: 1.75, py: 1.25, color: t.text }}
-              >
-                {isDark ? "Tema claro" : "Tema escuro"}
-              </Button>
               {/* Só em desenvolvimento: apaga e regrava a conta inteira, e em
                   produção os dados são reais (ver `src/actions/conta.js`, que
                   recusa também do lado do servidor). A comparação fica escrita

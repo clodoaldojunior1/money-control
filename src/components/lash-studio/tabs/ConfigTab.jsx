@@ -6,10 +6,8 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
-import Chip from "@mui/material/Chip";
 import Button from "@mui/material/Button";
 import Avatar from "@mui/material/Avatar";
-import SpaRoundedIcon from "@mui/icons-material/SpaRounded";
 import { useTheme } from "@mui/material/styles";
 import { useAppData } from "../../../context/AppDataProvider";
 import { FormTextField } from "../ui/form/FormTextField";
@@ -156,16 +154,6 @@ export function ConfigTab() {
       <Secao titulo="Senha" descricao="Os aparelhos em que você já entrou continuam conectados.">
         <SenhaForm />
       </Secao>
-
-      {/* Lugar reservado: renomear e desativar serviços entra aqui (6.4). */}
-      <Card variant="outlined" sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 1.5, p: 2.25, border: "none" }}>
-        <SpaRoundedIcon sx={{ fontSize: 22, color: t.neutral[500] }} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 17 }}>Serviços</Typography>
-          <Typography sx={{ fontSize: 12, color: "text.secondary" }}>Renomear e desativar serviços do catálogo</Typography>
-        </Box>
-        <Chip label="Em breve" size="small" sx={{ height: 18, fontSize: 10, backgroundColor: t.neutral[100], color: t.neutral[800] }} />
-      </Card>
     </Stack>
   );
 }
