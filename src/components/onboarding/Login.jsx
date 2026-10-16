@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -8,28 +7,20 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import MuiLink from "@mui/material/Link";
-import Divider from "@mui/material/Divider";
 import Alert from "@mui/material/Alert";
-import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
-import { useTheme } from "@mui/material/styles";
 import { PublicShell } from "./PublicShell";
-import { AuthHeader } from "./AuthHeader";
 import { BrandMark } from "./BrandMark";
 import { FormTextField } from "../lash-studio/ui/form/FormTextField";
 import { FormPasswordField } from "../lash-studio/ui/form/FormPasswordField";
-import { FormCheckbox } from "../lash-studio/ui/form/FormCheckbox";
 import { entrar as autenticar } from "../../actions/sessao";
 
 const EMAIL_VALIDO = /\S+@\S+\.\S+/;
 
 export function Login() {
   const router = useRouter();
-  const { custom } = useTheme();
-  const t = custom.tokens;
 
   const { control, handleSubmit } = useForm({
-    defaultValues: { email: "", senha: "", manterConectada: true },
+    defaultValues: { email: "", senha: "" },
   });
 
   const [erro, setErro] = useState(null);
@@ -59,8 +50,6 @@ export function Login() {
 
   return (
     <PublicShell>
-      <AuthHeader atalhoHref="/cadastro" atalhoLabel="Criar conta" />
-
       <Stack sx={{ flex: 1, justifyContent: "center", px: 3, pb: 4.25 }}>
         <Box sx={{ mb: 2.5 }}>
           <BrandMark size={52} radius={15} />
@@ -103,28 +92,10 @@ export function Login() {
             }}
           />
 
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", justifyContent: "space-between", mt: -1 }}>
-            <FormCheckbox control={control} name="manterConectada" label="Manter conectada" />
-            <MuiLink href="#" underline="hover" sx={{ fontSize: 13, fontWeight: 600 }}>Esqueci a senha</MuiLink>
-          </Stack>
-
           <Button variant="contained" onClick={handleSubmit(entrar)} disabled={entrando} sx={{ py: 1.9, fontSize: 15 }}>
             {entrando ? "Entrando…" : "Entrar"}
           </Button>
-
-          <Divider sx={{ "&::before, &::after": { borderColor: t.divider } }}>
-            <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>ou</Typography>
-          </Divider>
-
-          <Button variant="outlined" startIcon={<LanguageRoundedIcon />} sx={{ py: 1.6, fontSize: 14 }}>
-            Continuar com Google
-          </Button>
         </Stack>
-
-        <Typography sx={{ fontSize: 13, textAlign: "center", color: "text.secondary", mt: 3 }}>
-          Não tem conta?{" "}
-          <MuiLink component={Link} href="/cadastro" underline="hover" sx={{ fontWeight: 600 }}>Cadastre-se</MuiLink>
-        </Typography>
       </Stack>
     </PublicShell>
   );

@@ -55,10 +55,6 @@ export const tokens = {
     // continuam contrastando entre si.
     inverseSurface: "#333b43",
     onInverseSurface: "#f5f7f8",
-    // Cartão azul-profundo (depoimento da landing). Escuro nos dois temas —
-    // por isso não sai da rampa, que inverte.
-    deepSurface: "#1d3b51",
-    onDeepSurface: "#eef4f9",
     neutral: {
       100: "#f5f7f8",
       200: "#e9edef",
@@ -112,8 +108,6 @@ export const tokens = {
     warning: "#e0a94e",
     inverseSurface: "#c3c9ce",
     onInverseSurface: "#181e24",
-    deepSurface: "#2b5471",
-    onDeepSurface: "#eef4f9",
     neutral: {
       100: "#181e24",
       200: "#20272e",

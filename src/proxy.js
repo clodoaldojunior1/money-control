@@ -24,7 +24,7 @@ const { auth } = NextAuth(authConfig);
 const PRECISA_DE_SESSAO = ["/app"];
 
 /** Rotas que não fazem sentido para quem já entrou. */
-const SO_DESLOGADA = ["/login", "/cadastro"];
+const SO_DESLOGADA = ["/login"];
 
 export default auth((requisicao) => {
   const logada = !!requisicao.auth?.user;
@@ -32,6 +32,11 @@ export default auth((requisicao) => {
 
   if (!logada && PRECISA_DE_SESSAO.some((rota) => pathname.startsWith(rota))) {
     return Response.redirect(new URL("/login", requisicao.nextUrl));
+  }
+
+  // A raiz não tem tela: o app é de uma conta só, então "/" é só a porta.
+  if (pathname === "/") {
+    return Response.redirect(new URL(logada ? "/app" : "/login", requisicao.nextUrl));
   }
 
   if (logada && SO_DESLOGADA.includes(pathname)) {
