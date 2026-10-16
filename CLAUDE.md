@@ -39,8 +39,8 @@ estrutura.**
 - **O provider não guarda os dados.** Ele lê `dados` da prop, porque é o
   `revalidatePath` que traz a versão nova; guardar em `useState` congelaria a
   tela. Desfazer é a ação inversa, preservando o `id`. Ver 5.5
-- **Rotas:** `/` landing, `/login`, `/cadastro` (públicas, estáticas, só tema)
-  e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
+- **Rotas:** `/login` (pública, estática, só tema), `/` (sem tela: o `proxy.js`
+  manda para `/app` ou `/login`) e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
   client com `useHoje` + provider). Dentro de `/app` as 5 abas trocam por
   estado, não por navegação
 - **Sessão: Auth.js v5**, e-mail e senha, JWT (obrigatório com Credentials),
@@ -48,8 +48,8 @@ estrutura.**
   `proxy.js` (runtime edge, sem Prisma) e `auth.js` completo no Node. As regras
   de rota ficam no wrapper do `proxy.js`, não no callback `authorized`. Ver 5.6
 - **`requireUser()`** escopa toda leitura e escrita, e redireciona para
-  `/login` quando não há sessão. `/cadastro` valida mas recusa: a conta é do
-  dono, criada pelo seed
+  `/login` quando não há sessão. Não há cadastro: a conta é do dono, criada
+  pelo seed
 - **Serviço é catálogo, não texto** (5.7). `Entrada` e `Agendamento` apontam
   para `Servico`; a borda de leitura segue entregando `service` como nome, e por
   isso nenhuma lista mudou. Serviço se desativa, nunca se apaga — a relação é
@@ -61,7 +61,7 @@ estrutura.**
   `main` faz deploy de produção; mudança vai por branch e preview
 
 - **PWA (5.10):** o app se chama **Nico** (nome provisório; só aparece em
-  `layout.jsx`, `Landing`, `Register`, `manifest.js` e `offline.html`).
+  `layout.jsx`, `Login`, `manifest.js` e `offline.html`).
   `src/app/manifest.js` + `public/sw.js`, registrado só em produção por
   `RegistrarServiceWorker`. O SW **nunca** cacheia HTML nem `/app` — só
   `/_next/static` e ícones. Os ícones saem de `scripts/gerar-icones.mjs`
@@ -136,7 +136,12 @@ Comandos de banco: `yarn db:migrate`, `db:seed`, `db:studio`. Segredos em
 
 ### Próximos passos
 
-Nada em andamento. Candidatos, com o motivo, em 6.4 do ARCHITECTURE:
+**Em andamento: deixar o app enxuto e com acabamento premium** — plano, decisões
+e fases em [`.claude/PLANO-ENXUTO.md`](.claude/PLANO-ENXUTO.md). Fase 1 (podar o
+que não funciona) feita; seguem estados vazios/erro/carregando, tema
+persistido e o acerto de cada módulo. **O nome Nico é definitivo e o app é de
+uma conta só** — não reintroduza landing, cadastro, planos nem controles
+"Em breve". Fora do plano, candidatos em 6.4 do ARCHITECTURE:
 
 - **Busca por texto** nas listas — não toca no banco e é o que ela sente no
   primeiro dia
@@ -148,7 +153,8 @@ Nada em andamento. Candidatos, com o motivo, em 6.4 do ARCHITECTURE:
 
 ## Verificação
 
-`yarn lint` + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
+`yarn eslint src` (o `yarn lint` sozinho varre também `.claude/worktrees/` e
+acusa milhares de problemas que não são do projeto) + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
 FAB → sheet → salvar/editar/excluir com desfazer) e conferir o console limpo.
 Salvar, editar e excluir se conferem **no banco**, incluindo a data; o desfazer
 de uma exclusão tem que devolver o mesmo id.

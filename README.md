@@ -80,7 +80,7 @@ requisição → proxy.js (sessão?) → page.jsx (Server, busca no banco)
 | Sessão | Auth.js v5, credenciais, JWT, hash `bcryptjs` |
 | Linguagem | JavaScript — **não** TypeScript, por decisão |
 
-Quatro rotas: `/` (landing), `/login`, `/cadastro` e `/app`. Dentro de `/app`
+Duas telas: `/login` e `/app` (`/` só redireciona para uma das duas). Dentro de `/app`
 as cinco abas trocam por estado, não por navegação.
 
 ```

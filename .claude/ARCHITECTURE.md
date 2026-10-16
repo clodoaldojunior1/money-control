@@ -37,9 +37,8 @@ src/
 ├── app/                      Next.js App Router
 │   ├── layout.jsx            fontes + <Providers>, metadata, viewport
 │   ├── providers.js          AppRouterCache > ColorMode (global)
-│   ├── page.jsx              / → <Landing />
+│   ├── page.jsx              / → redirect (o proxy decide por sessão)
 │   ├── login/page.jsx        /login
-│   ├── cadastro/page.jsx     /cadastro (fechado — ver 5.6)
 │   ├── api/auth/[...nextauth]/  endpoints internos do Auth.js
 │   ├── api/sessao-orfa/      encerra token sem conta no banco (ver 5.6)
 │   └── app/
@@ -83,13 +82,11 @@ src/
 ├── data/
 │   └── dominio.js            BRL + listas de domínio + CAT_POR_SUB
 │
-├── components/onboarding/    telas públicas
+├── components/onboarding/    a tela de login (e o que ela reaproveita)
 │   ├── PublicShell.jsx       moldura centralizada (mesma largura do app)
-│   ├── Landing.jsx           hero, features, depoimento, planos, CTA
-│   ├── Login.jsx             / Register.jsx — formulários em RHF
-│   ├── AuthHeader.jsx        voltar + atalho para a outra tela
-│   ├── BrandMark.jsx         quadrado com a inicial da marca
-│   └── PasswordStrength.jsx  medidor de força (+ forcaDaSenha)
+│   ├── Login.jsx             formulário em RHF
+│   ├── BrandMark.jsx         quadrado com a marca
+│   └── PasswordStrength.jsx  medidor de força (usado em Configurações)
 │
 └── components/lash-studio/
     ├── AppRoot.jsx           fronteira servidor→app: espera `hoje`, mostra o
@@ -147,7 +144,6 @@ fundo/texto precisa virar junto entre os temas:
 |---|---|
 | `warning` | Âmbar do medidor de força de senha |
 | `inverseSurface` / `onInverseSurface` | Snackbar: superfície oposta à da página |
-| `deepSurface` / `onDeepSurface` | Cartão azul-profundo (depoimento da landing) |
 
 Os dois últimos existem justamente porque as rampas invertem (4.5): usar
 `neutral[800]` como fundo do snackbar funciona, mas o texto precisava virar
@@ -175,16 +171,19 @@ Duas camadas diferentes, cada uma com o modelo que faz sentido:
 
 | Rota | Conteúdo | Provider |
 |---|---|---|
-| `/` | Landing | só tema |
+| `/` | Sem tela: redireciona (logada → `/app`, deslogada → `/login`) | — |
 | `/login` | Entrar | só tema |
-| `/cadastro` | Criar conta — **fechado**, valida e recusa (5.6) | só tema |
 | `/app` | O PWA (5 abas) — exige sessão | tema + `AppDataProvider` |
 
 O `proxy.js` guarda as duas direções: sem sessão, `/app` manda para `/login`;
-com sessão, `/login` e `/cadastro` mandam para `/app`.
+com sessão, `/login` manda para `/app`. A raiz também é decidida ali; o
+`redirect("/app")` de `page.jsx` é só a rede de segurança.
 
-**As telas públicas são rotas de verdade** — landing precisa de URL para ser
-compartilhada e indexada, e login/cadastro precisam de endereço próprio.
+**Não há landing nem cadastro.** O app é de uma conta só, então uma página de
+apresentação e um formulário de criar conta serviam a um funil que não existe
+(e a landing anunciava um plano pago inexistente). Foram apagados no
+enxugamento (`PLANO-ENXUTO.md`). Se algum dia houver mais de uma usuária, o
+cadastro volta como feature, não como casca.
 
 **Dentro de `/app`, as 5 abas continuam trocando por estado** (`tab` no
 `AppDataProvider`), o que mantém drawer, FAB, bottom sheet e snackbar
@@ -398,8 +397,8 @@ sx={{ backgroundColor: t.accent2Ramp[800], color: "#eef4f9" }}
 const azulProfundo = palette.mode === "dark" ? t.accent2Ramp[200] : t.accent2Ramp[800];
 ```
 
-Já nos mordeu no card de depoimento da landing. Ao fixar uma cor literal de um
-lado, teste os dois temas.
+Já nos mordeu num cartão de depoimento da antiga landing. Ao fixar uma cor
+literal de um lado, teste os dois temas.
 
 ### 4.6 Datas: nunca `new Date("2026-08-01")`
 
@@ -702,10 +701,9 @@ regra explícita e independente de como a biblioteca interpreta o retorno.
 **O nome do arquivo é `proxy.js`.** O Next 16 deprecou `middleware.js` e avisa
 a cada boot; a documentação do Auth.js ainda usa o nome antigo.
 
-**Cadastro fechado.** `/cadastro` continua existindo e validando, mas o envio
-recusa com uma mensagem — a conta é só do dono, criada pelo `yarn db:seed`. A
-recusa vem **depois** da validação, de propósito: quem preenche errado vê o
-erro do campo, não uma negativa genérica.
+**Sem cadastro.** A conta é só do dono, criada pelo `yarn db:seed`. A rota
+`/cadastro` existiu fechada (validava e recusava) e foi apagada no
+enxugamento: não havia quem a usasse.
 
 **O que a UI passou a tirar da sessão:** nome, primeiro nome no cabeçalho,
 studio e a inicial do avatar. Eles eram literais ("Manuela Reis"), o que
@@ -955,19 +953,20 @@ O que faria voltar: um cliente que busque dados pelo navegador em vez de
 receber do servidor — por exemplo, se as abas virarem rotas com busca no
 cliente, ou se o app nativo ressuscitar e houver uma API para consumir.
 
-### 6.3 Módulos marcados "Em breve" no drawer
+### 6.3 Módulos que não existem
 
-Já existem como itens desabilitados em `AppShell.jsx` (`MENU_ITEMS`), aguardando
-implementação: **Clientes** e **Relatórios**. Configurações saiu da lista (5.9).
+**Clientes** e **Relatórios** apareciam no drawer como "Em breve". Saíram no
+enxugamento: um item desabilitado promete o que o app não entrega. Quando
+houver o módulo, o item volta junto com ele.
 
 ### 6.4 Itens em aberto (não decididos)
 
-- **"Manter conectada"** — o checkbox do login é decorativo: a sessão dura 30
-  dias marcado ou não. Implementá-lo exige duas durações de JWT decididas na
-  chamada do `signIn`, e não muda nada perceptível hoje
-- **"Esqueci a senha" e "Continuar com Google"** — links sem destino na tela
-  de login. O segundo é um provider a mais no Auth.js; o primeiro precisa de
-  e-mail transacional, que o projeto não tem
+- **"Manter conectada", "Esqueci a senha" e "Continuar com Google"** — saíram
+  da tela de login: eram controles sem efeito. A sessão dura 30 dias sempre.
+  Duas durações de JWT, e-mail transacional (recuperação) e um provider a mais
+  no Auth.js seriam os custos de trazê-los de volta
+- **Recuperação de senha** — não existe, e não há procedimento seguro escrito
+  para o reset manual. O `db:seed` **não serve**: ele regrava dados
 - **`"Em atendimento"` fora de `STATUSES`** — o seed grava esse status, mas
   ele não está na lista que o formulário oferece: quem editar um agendamento
   assim perde o status. Por isso a validação de status não é lista fechada
@@ -988,8 +987,7 @@ implementação: **Clientes** e **Relatórios**. Configurações saiu da lista (
   autenticados. Escrever offline exigiria fila de sincronização e resolução de
   conflito — outro projeto, e hoje ninguém pediu
 - **Gerenciar serviços** — hoje ela cria pelo formulário, mas renomear e
-  desativar só pelo banco. A tela mora dentro de Configurações (5.9), que já
-  reserva o lugar com um card "Em breve", e o
+  desativar só pelo banco. A tela mora dentro de Configurações (5.9), e o
   modelo já suporta as duas operações
 - **Gráfico de serviços mais prestados** — era o motivo de estruturar o
   catálogo (5.7). Com o dado amarrado, é agrupar por `servicoId`
