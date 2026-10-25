@@ -31,3 +31,4 @@ export async function GET() {
 
   await signOut({ redirectTo: "/login" });
 }
+  
