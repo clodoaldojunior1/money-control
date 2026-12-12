@@ -29,6 +29,19 @@ export const alphas = {
   veil: 0.88,
 };
 
+/**
+ * Cores da landing pública. Ela é sempre clara (ignora o tema escuro do app),
+ * então estes valores não têm par no `dark`.
+ */
+export const landing = {
+  /** Fundo da página, um verde bem pálido. */
+  soft: "#e6f1ee",
+  /** Amarelo dos adesivos e da chamada final. */
+  sun: "#f2c14e",
+  /** Texto e botões sobre o amarelo. */
+  ink: "#0f1b1a",
+};
+
 const shared = {
   onAccent: "#ffffff",
 };

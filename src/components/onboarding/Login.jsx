@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -51,7 +52,12 @@ export function Login() {
   return (
     <PublicShell>
       <Stack sx={{ flex: 1, justifyContent: "center", px: 3, pb: 4.25 }}>
-        <Box sx={{ mb: 2.5 }}>
+        <Box
+          component={Link}
+          href="/"
+          aria-label="Voltar para a página inicial do Nico"
+          sx={{ mb: 2.5, display: "block", width: "fit-content", borderRadius: "15px", "&:focus-visible": { outline: "3px solid currentColor", outlineOffset: 3 } }}
+        >
           <BrandMark size={52} radius={15} />
         </Box>
 
