@@ -37,7 +37,7 @@ export function MateriaisTab() {
 
       <Card variant="outlined" sx={{ p: 2.25, gap: 0.75, display: "flex", flexDirection: "column", border: "none" }}>
         <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>Comprado em {rotuloDoPeriodo(periodo)} · entra em Gastos</Typography>
-        <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 30, lineHeight: 1.1 }}>
+        <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 30, lineHeight: 1.1 }}>
           {money(totals.materiaisTotal)}
         </Typography>
         {lowCount > 0 && (

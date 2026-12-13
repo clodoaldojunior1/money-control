@@ -1,19 +1,13 @@
-import { Instrument_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { Providers } from "./providers";
 import { THEME_COLOR } from "../theme/tokens";
 import { RegistrarServiceWorker } from "../components/pwa/RegistrarServiceWorker";
 
-const instrumentSans = Instrument_Sans({
+// Uma família só para o app inteiro e para a landing.
+const nunito = Nunito({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-app",
   display: "swap",
 });
 
@@ -38,7 +32,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="pt-BR"
-      className={`${instrumentSans.variable} ${plusJakartaSans.variable}`}
+      className={nunito.variable}
       suppressHydrationWarning
     >
       <body>

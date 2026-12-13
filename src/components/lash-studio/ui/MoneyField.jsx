@@ -24,7 +24,7 @@ export function MoneyField({ value, onChange, size = "md", autoFocus }) {
         backgroundColor: alpha(t.accent, alphas.tint),
       }}
     >
-      <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: s.prefixFont, color: t.accent }}>
+      <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: s.prefixFont, color: t.accent }}>
         R$
       </Typography>
       <InputBase
@@ -35,7 +35,7 @@ export function MoneyField({ value, onChange, size = "md", autoFocus }) {
         value={value}
         onChange={(e) => onChange(e.target.value.replace("-", ""))}
         sx={{
-          fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: s.valueFont,
+          fontFamily: "var(--font-app)", fontWeight: 600, fontSize: s.valueFont,
           "& input": { padding: 0 },
         }}
       />

@@ -1,10 +1,21 @@
-import { redirect } from "next/navigation";
+import { Landing } from "../components/landing/Landing";
+
+export const metadata = {
+  title: "Nico: saiba quanto sobrou no mês, sem planilha",
+  description:
+    "Anote o que entrou e o que saiu, e o Nico faz a conta. Controle financeiro, estoque e agenda para quem atende por conta própria. 30 dias grátis.",
+  openGraph: {
+    title: "Nico: saiba quanto sobrou no mês, sem planilha",
+    description: "Controle financeiro, estoque e agenda para quem atende por conta própria. 30 dias grátis.",
+    locale: "pt_BR",
+    type: "website",
+  },
+};
 
 /**
- * O app é de uma conta só, então não há landing: "/" é uma porta. Quem decide
- * é o `proxy.js` (logada → /app, deslogada → /login). Este redirect só vale se
- * o proxy não rodar, e ainda assim o `requireUser()` de /app manda para o login.
+ * "/" é a landing pública. Quem já entrou nunca a vê: o `proxy.js` manda a
+ * sessão ativa direto para /app. A fonte (Nunito) vem do layout raiz.
  */
-export default function Raiz() {
-  redirect("/app");
+export default function Home() {
+  return <Landing />;
 }

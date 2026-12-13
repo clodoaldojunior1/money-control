@@ -21,7 +21,7 @@ function Secao({ titulo, descricao, children }) {
   return (
     <Card variant="outlined" sx={{ p: 2.25, gap: 2, display: "flex", flexDirection: "column", border: "none" }}>
       <Box>
-        <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 17 }}>{titulo}</Typography>
+        <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 17 }}>{titulo}</Typography>
         {descricao && <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.25 }}>{descricao}</Typography>}
       </Box>
       {children}
@@ -137,7 +137,7 @@ export function ConfigTab() {
       </Box>
 
       <Card variant="outlined" sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 1.5, p: 2.25, border: "none" }}>
-        <Avatar sx={{ width: 46, height: 46, bgcolor: t.accent, color: t.onAccent, fontFamily: "var(--font-heading)", fontWeight: 700 }}>
+        <Avatar sx={{ width: 46, height: 46, bgcolor: t.accent, color: t.onAccent, fontFamily: "var(--font-app)", fontWeight: 700 }}>
           {conta.nome.trim()[0]?.toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0 }}>

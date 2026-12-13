@@ -34,9 +34,9 @@ export default auth((requisicao) => {
     return Response.redirect(new URL("/login", requisicao.nextUrl));
   }
 
-  // A raiz não tem tela: o app é de uma conta só, então "/" é só a porta.
-  if (pathname === "/") {
-    return Response.redirect(new URL(logada ? "/app" : "/login", requisicao.nextUrl));
+  // "/" é a landing pública. Quem já entrou pula direto para o app.
+  if (pathname === "/" && logada) {
+    return Response.redirect(new URL("/app", requisicao.nextUrl));
   }
 
   if (logada && SO_DESLOGADA.includes(pathname)) {

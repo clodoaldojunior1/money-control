@@ -48,7 +48,7 @@ export function GastosTab() {
       <Card variant="outlined" sx={{ p: 2, gap: 1.5, display: "flex", flexDirection: "column", border: "none" }}>
         <Stack direction="row" sx={{ alignItems: "baseline", justifyContent: "space-between" }}>
           <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>Total do mês</Typography>
-          <Typography sx={{ fontFamily: "var(--font-heading)", fontSize: 24 }}>{money(trabalho + pessoal)}</Typography>
+          <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 800, fontSize: 24 }}>{money(trabalho + pessoal)}</Typography>
         </Stack>
         <Stack direction="row" sx={{ height: 12, borderRadius: 999, overflow: "hidden", gap: "3px", mt: 1.5 }}>
           <Box sx={{ flex: Math.max(trabalho, 1), backgroundColor: t.accent, borderRadius: 999 }} />

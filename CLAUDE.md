@@ -39,8 +39,10 @@ estrutura.**
 - **O provider não guarda os dados.** Ele lê `dados` da prop, porque é o
   `revalidatePath` que traz a versão nova; guardar em `useState` congelaria a
   tela. Desfazer é a ação inversa, preservando o `id`. Ver 5.5
-- **Rotas:** `/login` (pública, estática, só tema), `/` (sem tela: o `proxy.js`
-  manda para `/app` ou `/login`) e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
+- **Rotas:** `/login` (pública, estática; tema claro fixo e a identidade da landing; "criar conta" leva à lista de espera até o cadastro existir), `/` (a **landing** pública,
+  `components/landing/Landing.jsx`: tema claro fixo, Nunito, a mesma do app, CTA para a
+  lista de espera no WhatsApp via `lib/contato.js`; o `proxy.js` manda quem já
+  tem sessão para `/app`; o logo do login volta para ela) e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
   client com `useHoje` + provider). Dentro de `/app` as 5 abas trocam por
   estado, não por navegação
 - **Sessão: Auth.js v5**, e-mail e senha, JWT (obrigatório com Credentials),
@@ -139,9 +141,13 @@ Comandos de banco: `yarn db:migrate`, `db:seed`, `db:studio`. Segredos em
 **Em andamento: deixar o app enxuto e com acabamento premium** — plano, decisões
 e fases em [`.claude/PLANO-ENXUTO.md`](.claude/PLANO-ENXUTO.md). Fase 1 (podar o
 que não funciona) feita; seguem estados vazios/erro/carregando, tema
-persistido e o acerto de cada módulo. **O nome Nico é definitivo e o app é de
-uma conta só** — não reintroduza landing, cadastro, planos nem controles
-"Em breve". Fora do plano, candidatos em 6.4 do ARCHITECTURE:
+persistido e o acerto de cada módulo. **O nome Nico é definitivo.** Desde
+2026-12-10 o produto vai ser **aberto ao público e pago** (30 dias grátis, depois
+R$ 29,90/mês; lista especial a R$ 19,90/mês). A landing já existe, com lista de
+espera por WhatsApp; **cadastro, cobrança e recuperação de senha ainda não** —
+e o design do login/cadastro é o próximo passo. Não reintroduza controles "Em
+breve" nem cadastro antes dos testes de isolamento entre contas. Fora do plano,
+candidatos em 6.4 do ARCHITECTURE:
 
 - **Busca por texto** nas listas — não toca no banco e é o que ela sente no
   primeiro dia
