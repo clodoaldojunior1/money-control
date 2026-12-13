@@ -22,7 +22,7 @@ verdade visual; o código o traduz para MUI.
 | Banco | **Postgres na Neon** via Prisma | fonte da verdade; leitura em 5.1, escrita em 5.4 |
 | Autenticação | **Auth.js v5** (e-mail e senha), sessão em JWT, hash `bcryptjs` | config partida em dois arquivos — ver 5.6 |
 | Guarda de rota | `src/proxy.js` | chamava-se `middleware.js` até o Next 16 deprecar o nome |
-| Fontes | `next/font/google` — Instrument Sans (títulos), Plus Jakarta Sans (corpo) | expostas como `--font-heading` / `--font-body` |
+| Fontes | `next/font/google` — Nunito em tudo (app e landing) | exposta como `--font-app` |
 | Linguagem | JavaScript (`.jsx`/`.js`) | decisão explícita: **não** TypeScript, por produtividade. O pacote `typescript` está em devDependencies apenas porque `eslint-config-next` exige — não escrevemos `.ts` |
 | Gerenciador | **Yarn** | `yarn dev`, `yarn lint`, `yarn build` |
 

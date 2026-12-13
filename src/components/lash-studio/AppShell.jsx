@@ -124,7 +124,7 @@ export function AppShell() {
             <Typography sx={{ fontSize: 11, letterSpacing: "0.09em", textTransform: "uppercase", color: t.accent, minHeight: 17 }}>
               {hoje ? diaPorExtenso(hoje) : ""}
             </Typography>
-            <Typography sx={{ fontFamily: "var(--font-heading)", fontSize: 20, lineHeight: 1.15 }}>
+            <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 20, lineHeight: 1.15 }}>
               Olá, {primeiroNome(conta.nome)}
             </Typography>
           </Box>
@@ -200,11 +200,11 @@ export function AppShell() {
         <Drawer anchor="left" open={drawerOpen} onClose={closeDrawer} slotProps={{ paper: { sx: { width: 296 } } }}>
           <Stack sx={{ height: "100%", p: 2.25, pt: 6.5 }}>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", pb: 2.25 }}>
-              <Avatar sx={{ width: 46, height: 46, bgcolor: t.accent, color: t.onAccent, fontFamily: "var(--font-heading)", fontWeight: 700 }}>
+              <Avatar sx={{ width: 46, height: 46, bgcolor: t.accent, color: t.onAccent, fontFamily: "var(--font-app)", fontWeight: 700 }}>
                 {conta.nome.trim()[0]?.toUpperCase()}
               </Avatar>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 16 }}>{conta.nome}</Typography>
+                <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 16 }}>{conta.nome}</Typography>
                 {conta.studio && (
                   <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>{conta.studio}</Typography>
                 )}

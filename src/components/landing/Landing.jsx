@@ -20,7 +20,7 @@ import { BrandMark } from "../onboarding/BrandMark";
 
 const t = tokens.light;
 const temaClaro = buildTheme("light");
-const fonte = "var(--font-landing), 'Nunito', system-ui, sans-serif";
+const fonte = "var(--font-app), 'Nunito', system-ui, sans-serif";
 
 /** Mesma fonte em todo texto da página, sem depender do tema do app. */
 const Txt = styled(Typography)({ fontFamily: fonte });

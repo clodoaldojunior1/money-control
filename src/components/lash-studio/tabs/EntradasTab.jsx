@@ -35,7 +35,7 @@ export function EntradasTab() {
 
       <Card variant="outlined" sx={{ p: 2.25, border: "none" }}>
         <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>Total recebido</Typography>
-        <Typography sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 30, lineHeight: 1.1, color: t.accent }}>
+        <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 30, lineHeight: 1.1, color: t.accent }}>
           {money(totals.faturamento)}
         </Typography>
       </Card>
@@ -48,7 +48,7 @@ export function EntradasTab() {
             onClick={() => openEntrada(e)}
             sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 1.5, p: "13px 15px", cursor: "pointer", border: "none" }}
           >
-            <Avatar sx={{ width: 38, height: 38, fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 15, bgcolor: alpha(t.accent2, alphas.tintStrong), color: t.accent2Ramp[700] }}>
+            <Avatar sx={{ width: 38, height: 38, fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 15, bgcolor: alpha(t.accent2, alphas.tintStrong), color: t.accent2Ramp[700] }}>
               {e.client.trim()[0].toUpperCase()}
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>

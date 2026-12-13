@@ -40,7 +40,7 @@ estrutura.**
   `revalidatePath` que traz a versão nova; guardar em `useState` congelaria a
   tela. Desfazer é a ação inversa, preservando o `id`. Ver 5.5
 - **Rotas:** `/login` (pública, estática, só tema), `/` (a **landing** pública,
-  `components/landing/Landing.jsx`: tema claro fixo, Nunito só ali, CTA para a
+  `components/landing/Landing.jsx`: tema claro fixo, Nunito, a mesma do app, CTA para a
   lista de espera no WhatsApp via `lib/contato.js`; o `proxy.js` manda quem já
   tem sessão para `/app`; o logo do login volta para ela) e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
   client com `useHoje` + provider). Dentro de `/app` as 5 abas trocam por

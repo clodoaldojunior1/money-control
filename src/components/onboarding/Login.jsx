@@ -61,7 +61,7 @@ export function Login() {
           <BrandMark size={52} radius={15} />
         </Box>
 
-        <Typography component="h1" sx={{ fontFamily: "var(--font-heading)", fontWeight: 600, fontSize: 30, lineHeight: 1.15 }}>
+        <Typography component="h1" sx={{ fontFamily: "var(--font-app)", fontWeight: 600, fontSize: 30, lineHeight: 1.15 }}>
           Bem-vinda de volta
         </Typography>
         <Typography sx={{ fontSize: 14, lineHeight: 1.55, color: "text.secondary", mt: 1, mb: 3.25 }}>

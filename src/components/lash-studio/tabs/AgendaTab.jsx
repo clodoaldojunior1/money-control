@@ -49,7 +49,7 @@ export function AgendaTab() {
             sx={{ display: "flex", flexDirection: "row", gap: 1.75, p: "14px 16px", alignItems: "center", cursor: "pointer", border: "none" }}
           >
             <Box sx={{ textAlign: "center", minWidth: 52 }}>
-              <Typography sx={{ fontFamily: "var(--font-heading)", fontSize: 18, lineHeight: 1 }}>{a.hour}</Typography>
+              <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 18, lineHeight: 1 }}>{a.hour}</Typography>
               <Typography sx={{ fontSize: 10.5, color: "text.secondary" }}>{a.dur}</Typography>
             </Box>
             <Box sx={{ width: "1px", alignSelf: "stretch", backgroundColor: t.divider }} />

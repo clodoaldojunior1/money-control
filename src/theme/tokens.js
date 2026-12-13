@@ -1,8 +1,8 @@
 // Design tokens ported from the "Lash Studio App" design-canvas prototype's
 // own <style> override block (teal palette), not the base "Organic" system.
 
-export const fontHeading = "var(--font-heading), 'Instrument Sans', system-ui, sans-serif";
-export const fontBody = "var(--font-body), 'Plus Jakarta Sans', system-ui, sans-serif";
+export const fontHeading = "var(--font-app), 'Nunito', system-ui, sans-serif";
+export const fontBody = "var(--font-app), 'Nunito', system-ui, sans-serif";
 
 export const radius = {
   sm: 8,

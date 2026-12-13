@@ -1,13 +1,4 @@
-import { Nunito } from "next/font/google";
 import { Landing } from "../components/landing/Landing";
-
-// Só a landing usa a Nunito; o app segue com Instrument Sans e Plus Jakarta.
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-landing",
-  display: "swap",
-});
 
 export const metadata = {
   title: "Nico: saiba quanto sobrou no mês, sem planilha",
@@ -23,12 +14,8 @@ export const metadata = {
 
 /**
  * "/" é a landing pública. Quem já entrou nunca a vê: o `proxy.js` manda a
- * sessão ativa direto para /app.
+ * sessão ativa direto para /app. A fonte (Nunito) vem do layout raiz.
  */
 export default function Home() {
-  return (
-    <div className={nunito.variable}>
-      <Landing />
-    </div>
-  );
+  return <Landing />;
 }
