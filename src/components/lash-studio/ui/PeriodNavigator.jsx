@@ -43,7 +43,7 @@ export function PeriodNavigator() {
       </IconButton>
 
       <Box sx={{ textAlign: "center", minWidth: 0 }}>
-        <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 15, lineHeight: 1.2, textTransform: "capitalize" }}>
+        <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 700, fontSize: 15, lineHeight: 1.2, textTransform: "capitalize" }}>
           {rotuloDoPeriodo(periodo)}
         </Typography>
         {!ehMesAtual && (

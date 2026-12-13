@@ -66,7 +66,7 @@ export function HomeTab() {
         <Typography sx={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.85 }}>
           Faturamento de {rotuloDoPeriodo(periodo)}
         </Typography>
-        <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 38, lineHeight: 1.1, mt: 0.75 }}>
+        <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 800, fontSize: 38, lineHeight: 1.1, mt: 0.75 }}>
           {money(faturamento)}
         </Typography>
         <Stack
@@ -85,14 +85,14 @@ export function HomeTab() {
             <PaymentsOutlinedIcon sx={{ fontSize: 17 }} />
           </Avatar>
           <Typography sx={{ fontSize: 11.5, color: "text.secondary", mt: 0.5 }}>Gasto com materiais</Typography>
-          <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 22 }}>{money(materiaisTotal)}</Typography>
+          <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 700, fontSize: 22 }}>{money(materiaisTotal)}</Typography>
         </Card>
         <Card variant="outlined" sx={{ p: 2, gap: 0.5, display: "flex", flexDirection: "column", border: "none" }}>
           <Avatar sx={{ width: 32, height: 32, bgcolor: alpha(t.accent2, alphas.tintStrong), color: t.accent2Ramp[700] }}>
             <EventAvailableOutlinedIcon sx={{ fontSize: 17 }} />
           </Avatar>
           <Typography sx={{ fontSize: 11.5, color: "text.secondary", mt: 0.5 }}>Agendadas hoje</Typography>
-          <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 22 }}>{agenda.length} clientes</Typography>
+          <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 700, fontSize: 22 }}>{agenda.length} clientes</Typography>
         </Card>
       </Box>
 
@@ -106,7 +106,7 @@ export function HomeTab() {
       <Stack spacing={1}>
         {recentes.map((m) => (
           <Card key={m.id} variant="outlined" sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 1.5, p: "12px 14px", border: "none" }}>
-            <Avatar sx={{ width: 38, height: 38, fontFamily: "var(--font-app)", fontSize: 15, bgcolor: m.dotBg, color: m.dotFg }}>
+            <Avatar sx={{ width: 38, height: 38, fontFamily: "var(--font-app)", fontWeight: 700, fontSize: 15, bgcolor: m.dotBg, color: m.dotFg }}>
               {m.initial}
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>

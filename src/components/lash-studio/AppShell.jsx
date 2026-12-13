@@ -124,7 +124,7 @@ export function AppShell() {
             <Typography sx={{ fontSize: 11, letterSpacing: "0.09em", textTransform: "uppercase", color: t.accent, minHeight: 17 }}>
               {hoje ? diaPorExtenso(hoje) : ""}
             </Typography>
-            <Typography sx={{ fontFamily: "var(--font-app)", fontSize: 20, lineHeight: 1.15 }}>
+            <Typography sx={{ fontFamily: "var(--font-app)", fontWeight: 700, fontSize: 20, lineHeight: 1.15 }}>
               Olá, {primeiroNome(conta.nome)}
             </Typography>
           </Box>
