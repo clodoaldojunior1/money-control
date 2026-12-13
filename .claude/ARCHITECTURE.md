@@ -179,11 +179,7 @@ O `proxy.js` guarda as duas direções: sem sessão, `/app` manda para `/login`;
 com sessão, `/login` manda para `/app`. A raiz também é decidida ali; o
 `redirect("/app")` de `page.jsx` é só a rede de segurança.
 
-**Não há landing nem cadastro.** O app é de uma conta só, então uma página de
-apresentação e um formulário de criar conta serviam a um funil que não existe
-(e a landing anunciava um plano pago inexistente). Foram apagados no
-enxugamento (`PLANO-ENXUTO.md`). Se algum dia houver mais de uma usuária, o
-cadastro volta como feature, não como casca.
+**Landing sim, cadastro ainda não.** Em 2026-12-10 o produto passou a ser aberto ao público e pago (30 dias grátis, depois R$ 29,90/mês; lista especial R$ 19,90/mês). `/` é a landing pública (`components/landing/Landing.jsx`, CTA para a lista de espera no WhatsApp via `lib/contato.js`); quem tem sessão vai direto para `/app` (regra no `proxy.js`). O login tem a mesma identidade. Cadastro, cobrança e recuperação de senha seguem por fazer, e o cadastro só entra depois dos testes de isolamento entre contas. A decisão anterior ("conta única, sem landing") está registrada em `PLANO-ENXUTO.md` e foi revertida.
 
 **Dentro de `/app`, as 5 abas continuam trocando por estado** (`tab` no
 `AppDataProvider`), o que mantém drawer, FAB, bottom sheet e snackbar

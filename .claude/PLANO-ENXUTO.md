@@ -13,7 +13,7 @@ o mesmo que os rótulos.
 | | Decisão |
 |---|---|
 | Nome | **Nico é definitivo.** "Lash Studio" sobrevive só em nomes de pasta e comentários — limpar quando passar por lá |
-| `/` e `/cadastro` | **Apagados.** O app é de uma conta só. `/` é uma porta: logada vai para `/app`, deslogada para `/login` |
+| `/` e `/cadastro` | Apagados no enxugamento; **revertido em 2026-12-10**: `/` voltou como landing pública (o app vai ser aberto e pago). `/cadastro` segue por fazer |
 | Agenda | A decidir antes da Fase 3: navegar por dia e ligar "Concluído" a registrar o recebimento |
 
 ## Critérios de pronto
