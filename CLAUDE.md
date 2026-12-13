@@ -39,7 +39,7 @@ estrutura.**
 - **O provider não guarda os dados.** Ele lê `dados` da prop, porque é o
   `revalidatePath` que traz a versão nova; guardar em `useState` congelaria a
   tela. Desfazer é a ação inversa, preservando o `id`. Ver 5.5
-- **Rotas:** `/login` (pública, estática, só tema), `/` (a **landing** pública,
+- **Rotas:** `/login` (pública, estática; tema claro fixo e a identidade da landing; "criar conta" leva à lista de espera até o cadastro existir), `/` (a **landing** pública,
   `components/landing/Landing.jsx`: tema claro fixo, Nunito, a mesma do app, CTA para a
   lista de espera no WhatsApp via `lib/contato.js`; o `proxy.js` manda quem já
   tem sessão para `/app`; o logo do login volta para ela) e `/app` (dinâmica: `layout` Server → `page` Server que busca → `AppRoot`
