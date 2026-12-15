@@ -290,6 +290,15 @@ A ação muda conforme a aba, definida em `SHEET_POR_ABA` no `AppDataProvider`:
 O rótulo do FAB (`FAB_LABEL` no `AppShell`) é chaveado **pelo tipo de sheet**,
 não pela aba, justamente para não divergir desse mapa.
 
+**O FAB é o único botão de "novo"** (decidido em 2026-12-14). As abas não
+repetem a ação no título; antes, Entradas, Materiais e Agenda tinham um
+"Receber"/"Material"/"Agendar" ao lado do título que fazia exatamente o mesmo
+que o (+), e dois controles iguais na mesma tela leem como duas ações
+diferentes. Estado vazio também não ganha botão: aponta para o (+). Atalho
+dentro do conteúdo só existe quando **traz contexto** que o FAB não tem —
+o "Encaixar cliente" num horário livre da Agenda já abre o sheet com dia e
+hora preenchidos.
+
 **A Início é a exceção, e por isso pergunta.** Dali se lança tanto o que entrou
 quanto o que saiu; escolher um por padrão obrigava a fechar o sheet e trocar de
 aba para registrar o outro. O `MovimentacaoSheet` resolve com um seletor —

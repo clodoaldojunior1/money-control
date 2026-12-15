@@ -5,8 +5,6 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
 import Chip from "@mui/material/Chip";
-import Button from "@mui/material/Button";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { useTheme } from "@mui/material/styles";
 import { useAppData } from "../../../context/AppDataProvider";
@@ -28,17 +26,12 @@ export function AgendaTab() {
 
   return (
     <Stack spacing={1.75}>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-end", justifyContent: "space-between" }}>
-        <Box>
-          <Typography variant="h4" sx={{ fontSize: 22 }}>Hoje, {diaEMes(hoje)}</Typography>
-          <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-            {agenda.length} atendimentos · {agendaTotal} previstos
-          </Typography>
-        </Box>
-        <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} onClick={() => openAgenda(null)} sx={{ px: 1.75 }}>
-          Agendar
-        </Button>
-      </Stack>
+      <Box>
+        <Typography variant="h4" sx={{ fontSize: 22 }}>Hoje, {diaEMes(hoje)}</Typography>
+        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+          {agenda.length} atendimentos · {agendaTotal} previstos
+        </Typography>
+      </Box>
 
       <Stack spacing={1}>
         {agenda.map((a) => (

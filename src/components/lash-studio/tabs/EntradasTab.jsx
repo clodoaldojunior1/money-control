@@ -5,8 +5,6 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
 import Avatar from "@mui/material/Avatar";
-import Button from "@mui/material/Button";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { useTheme, alpha } from "@mui/material/styles";
 import { alphas } from "../../../theme/tokens";
 import { useAppData } from "../../../context/AppDataProvider";
@@ -23,15 +21,10 @@ export function EntradasTab() {
   return (
     <Stack spacing={1.75}>
       <PeriodNavigator />
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-end", justifyContent: "space-between" }}>
-        <Box>
-          <Typography variant="h4" sx={{ fontSize: 22 }}>Entradas</Typography>
-          <Typography sx={{ fontSize: 12, color: "text.secondary" }}>{entradas.length} recebimentos em {rotuloDoPeriodo(periodo)}</Typography>
-        </Box>
-        <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} onClick={() => openEntrada(null)} sx={{ px: 1.75 }}>
-          Receber
-        </Button>
-      </Stack>
+      <Box>
+        <Typography variant="h4" sx={{ fontSize: 22 }}>Entradas</Typography>
+        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>{entradas.length} recebimentos em {rotuloDoPeriodo(periodo)}</Typography>
+      </Box>
 
       <Card variant="outlined" sx={{ p: 2.25, border: "none" }}>
         <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>Total recebido</Typography>
