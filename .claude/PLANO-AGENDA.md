@@ -8,6 +8,23 @@ Este plano detalha o item **Agenda** da Fase 3 do
 [`PLANO-ENXUTO.md`](PLANO-ENXUTO.md) e acrescenta uma regra que vale para o app
 inteiro (etapa 1).
 
+## Andamento
+
+| Etapa | Estado |
+|---|---|
+| 0 — design | ✅ `Agenda — Dia vazio`, `— Dia passado`, `— Sobreposição`, `— Escuro`, `Entradas/Materiais — Sem botão` |
+| 1 — FAB único | ✅ |
+| 2 — dia e semana | ✅ |
+| 3 — linha do tempo | ✅ |
+| 4 — concluir e receber | ✅ no `development` (migração `20261214120000_concluir_e_receber`). **Falta**: backup da `production` na Neon e conferir no preview antes da `main` |
+| 5 — resumo do dia | ✅ |
+| 6 — acabamento e docs | ✅ ARCHITECTURE 3.6, 3.8 e 5.4 |
+
+Conferido no navegador (420 px, claro e escuro, console limpo) com uma conta
+descartável: concluir e receber (entrada gravada com a data do atendimento e o
+vínculo), desfazer (entrada some, status volta), excluir um recebido e desfazer
+(mesmo id, entrada religada), Encaixar e FAB abrindo com dia e hora do contexto.
+
 ## Decisões
 
 | | Decisão | Por quê |

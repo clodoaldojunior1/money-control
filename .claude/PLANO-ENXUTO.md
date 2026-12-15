@@ -78,7 +78,7 @@ dados. Fica como lacuna conhecida.
 - **Baixa rápida** (−1 no card, com desfazer): é o uso do dia a dia
 - Estoque baixo primeiro
 
-**Agenda** — plano próprio em [`PLANO-AGENDA.md`](PLANO-AGENDA.md): faixa da
+**Agenda** ✅ (falta só a migração na `production`) — plano próprio em [`PLANO-AGENDA.md`](PLANO-AGENDA.md): faixa da
 semana, linha do tempo, concluir e receber (com migração) e o fim do
 `"Em atendimento"`
 

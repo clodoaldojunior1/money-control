@@ -61,6 +61,8 @@ src/
 ├── lib/
 │   ├── periodo.js            datas e períodos (Intl pt-BR, sem armadilha UTC)
 │   ├── useHoje.js            data do cliente sem quebrar hidratação
+│   ├── useAgora.js           minuto atual do cliente (linha do "agora")
+│   ├── agenda.js             geometria do dia: colunas, vagas, estado (3.8)
 │   └── prisma.js             instância única do client (driver adapter Neon)
 │
 ├── server/                   só roda no servidor
@@ -97,8 +99,11 @@ src/
     │                         Entradas, Materiais) e a ConfigTab, que só
     │                         se abre pelo drawer
     ├── sheets/               os formulários em bottom sheet (Gasto, Agenda,
-    │                         Entrada, Material) e o MovimentacaoSheet, que
-    │                         escolhe entre entrada e gasto
+    │                         Entrada, Material), o MovimentacaoSheet, que
+    │                         escolhe entre entrada e gasto, e o
+    │                         ConcluirSheet (concluir e receber)
+    ├── agenda/               as peças da Agenda: FaixaSemana, ResumoDoDia,
+    │                         LinhaDoTempo e BlocoAgendamento (3.8)
     └── ui/                   primitivas reutilizáveis
         │                     (SegmentedControl, SelectableOption,
         │                      MoneyField, SheetFrame, HeaderIconButton)
@@ -342,6 +347,38 @@ de estado nulo nem de flag de "pronto" espalhada pelos componentes. (O
 > React Compiler barra (`react-hooks/set-state-in-effect`), e com razão — gera
 > renders em cascata.
 
+### 3.8 A Agenda: dia selecionado, linha do tempo e concluir e receber
+
+Decidido em 2026-12-14 (plano em `.claude/PLANO-AGENDA.md`, desenho no
+`design.pen`).
+
+**O escopo é o `dia`**, um estado do provider que começa em `hoje` e não mexe
+no `periodo`: olhar a semana que vem não muda o mês das finanças. A faixa da
+semana (`FaixaSemana`) navega por ele; o (+) e o "Encaixar cliente" criam **no
+dia que está na tela** (o `rascunho` do provider leva o dia e, no encaixe, a
+hora). `contagemPorDia` alimenta os pontinhos.
+
+**A linha do tempo é proporcional** (64 px por hora, janela 08–18 ampliada
+para caber o dia). A geometria mora em `lib/agenda.js`, pura: atendimentos que
+se cruzam dividem colunas, e todo intervalo de 1 h ou mais sem ninguém vira
+vaga. O estado de cada bloco é **derivado, nunca gravado** — concluído, a
+concluir, agora, próxima, aguardando, confirmado — e o que depende do relógio
+vem do `useAgora`, `null` no servidor pelo mesmo motivo do `useHoje`. Sem ele
+falta um selo, mas nunca aparece um errado. Dia passado não oferece vaga; hoje
+só oferece do próximo meio-hora em diante. Dia sem atendimento não desenha a
+régua: mostra um convite e o próximo atendimento.
+
+Bloco estreito (dividindo a largura com outro) não tem selo: o status fica na
+cor da faixa lateral, e o valor desce de linha. Em 190 px não cabem os dois.
+
+**Concluir e receber é uma ação só** (`concluirAgendamento`, 5.4). A entrada
+guarda de onde veio em `Entrada.agendamentoId` (opcional, único, `SET NULL`):
+é isso que deixa o "Recebido" do resumo ser o dinheiro que entrou, e não a
+soma dos concluídos, e que impede receber duas vezes. Agendamento recebido não
+oferece mais o status no sheet — o status é consequência da entrada.
+"Em atendimento" saiu do vocabulário (a migração regravou como Confirmado):
+virou estado derivado do relógio.
+
 ## 4. Convenções obrigatórias
 
 ### 4.1 MUI v9 — só `sx`
@@ -550,6 +587,17 @@ porque a UI deriva rótulo e categoria deles e um valor fora da lista quebraria
 a tela. Serviço, duração e status não: o próprio seed grava "Em atendimento",
 que não está entre os `STATUSES` oferecidos, e fechar a lista impediria de
 editar registros que já existem.
+
+**Concluir e receber** (`concluirAgendamento` em `actions/agenda.js`) é a única
+ação que escreve em duas tabelas. Numa `$transaction` interativa (o
+`PrismaNeon` fala por WebSocket e suporta; o adapter HTTP não suportaria), lê o
+agendamento por `{ id, userId }`, recusa se já houver entrada ligada, cria a
+entrada com a **data do atendimento** e marca Concluído. Devolve
+`{ entradaId, statusAnterior }`, que é o que `desfazerConclusao` precisa. O
+desfazer de uma exclusão religa o vínculo: `criarEntrada` aceita
+`agendamentoId` e `criarAgendamento` aceita `entradaId`, ambos conferidos
+contra o dono. (O "Restaurar dados de exemplo", só de dev, não preserva os
+vínculos ao desfazer.)
 
 **Erro nunca sobe como exceção.** `comResultado` devolve `{ erro }` — texto
 para a usuária quando o dado é inválido, mensagem genérica com o stack no log
