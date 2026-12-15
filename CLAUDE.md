@@ -146,7 +146,9 @@ persistido e o acerto de cada módulo. **O nome Nico é definitivo.** Desde
 R$ 29,90/mês; lista especial a R$ 19,90/mês). A landing já existe, com lista de
 espera por WhatsApp; **cadastro, cobrança e recuperação de senha ainda não** —
 e o design do login/cadastro é o próximo passo. Não reintroduza controles "Em
-breve" nem cadastro antes dos testes de isolamento entre contas. Fora do plano,
+breve" nem cadastro antes dos testes de isolamento entre contas. **A Agenda tem plano próprio**, aprovado em 2026-12-14:
+[`.claude/PLANO-AGENDA.md`](.claude/PLANO-AGENDA.md). Ele inclui a regra de
+que o FAB é o único botão de "novo" em todas as abas. Fora do plano,
 candidatos em 6.4 do ARCHITECTURE:
 
 - **Busca por texto** nas listas — não toca no banco e é o que ela sente no

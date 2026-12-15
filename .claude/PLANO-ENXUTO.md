@@ -14,7 +14,7 @@ o mesmo que os rótulos.
 |---|---|
 | Nome | **Nico é definitivo.** "Lash Studio" sobrevive só em nomes de pasta e comentários — limpar quando passar por lá |
 | `/` e `/cadastro` | Apagados no enxugamento; **revertido em 2026-12-10**: `/` voltou como landing pública (o app vai ser aberto e pago). `/cadastro` segue por fazer |
-| Agenda | A decidir antes da Fase 3: navegar por dia e ligar "Concluído" a registrar o recebimento |
+| Agenda | **Decidido em 2026-12-14**: semana com linha do tempo, concluir e receber num passo, FAB como único "adicionar" no app — ver [`PLANO-AGENDA.md`](PLANO-AGENDA.md) |
 
 ## Critérios de pronto
 
@@ -47,8 +47,9 @@ dados. Fica como lacuna conhecida.
 
 ## Fase 2 — fundação premium
 
-1. **Estados vazios** — um componente (`EstadoVazio`) nas 5 abas, cada um com
-   uma ação ("Registrar primeira entrada")
+1. **Estados vazios** — um componente (`EstadoVazio`) nas 5 abas, **sem botão**:
+   apontam para o + ("Toque no + para registrar a primeira entrada"). O FAB é o
+   único "adicionar" (ver PLANO-AGENDA)
 2. **`loading.jsx`, `error.jsx`, `not-found.jsx`** em `src/app/app/`
 3. **Cards clicáveis viram botões** (`CardActionArea`) nas 4 listas
 4. **Persistir o tema**: cookie lido no servidor, para o `<html>` sair certo sem
@@ -77,10 +78,9 @@ dados. Fica como lacuna conhecida.
 - **Baixa rápida** (−1 no card, com desfazer): é o uso do dia a dia
 - Estoque baixo primeiro
 
-**Agenda**
-- Navegar por dia (anterior, próximo, hoje)
-- `"Em atendimento"` fora de `STATUSES` (o seed grava, o formulário não oferece)
-- Concluído → registrar recebimento com cliente, serviço e valor preenchidos
+**Agenda** — plano próprio em [`PLANO-AGENDA.md`](PLANO-AGENDA.md): faixa da
+semana, linha do tempo, concluir e receber (com migração) e o fim do
+`"Em atendimento"`
 
 **Configurações** — gerenciar serviços (renomear, desativar)
 
