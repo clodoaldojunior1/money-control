@@ -11,8 +11,9 @@ import { dataUTCDeISO } from "../lib/periodo";
  * O que é validado com lista fechada e o que não é: `tipo` e `subtipo` do
  * gasto sim, porque a UI deriva rótulo e categoria deles (`CAT_POR_SUB`) e um
  * valor fora da lista quebraria a tela. Serviço, duração e status não — o
- * próprio seed grava "Em atendimento", que não está entre os `STATUSES`
- * oferecidos, e fechar a lista impediria de editar registros que já existem.
+ * banco já guardou status fora dos `STATUSES` ("Em atendimento", regravado
+ * como "Confirmado" na migração concluir_e_receber), e fechar a lista
+ * impediria de editar um registro antigo que escapou.
  */
 
 /** Erro de dado inválido — vira mensagem para a usuária, não log de servidor. */

@@ -3,7 +3,9 @@
 import { useForm } from "react-hook-form";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { useTheme, alpha } from "@mui/material/styles";
 import { alphas } from "../../../theme/tokens";
 import { useAppData } from "../../../context/AppDataProvider";
@@ -18,16 +20,18 @@ import { FormOptionGroup } from "../ui/form/FormOptionGroup";
 const DUR_OPTIONS = DURATIONS.map((d) => ({ value: d, label: d }));
 const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: s }));
 
-const toDefaults = (ag, hoje) => (ag
+// `rascunho` é o que a criação já sabe: o dia que estava na tela e, vindo do
+// "Encaixar cliente", a hora do horário livre.
+const toDefaults = (ag, rascunho, hoje) => (ag
   ? { name: ag.name, service: ag.servicoId, date: ag.date, hour: ag.hour, dur: ag.dur, status: ag.status, value: String(ag.value) }
-  : { name: "", service: "", date: hoje, hour: "09:00", dur: "2h", status: "Confirmado", value: "" });
+  : { name: "", service: "", date: rascunho?.date ?? hoje, hour: rascunho?.hour ?? "09:00", dur: "2h", status: "Confirmado", value: "" });
 
 export function AgendaSheet() {
   const { custom } = useTheme();
   const t = custom.tokens;
-  const { editing, isEdit, saveAgenda, removeAgenda, closeSheet, hoje, salvando, servicos } = useAppData();
+  const { editing, rascunho, isEdit, saveAgenda, removeAgenda, closeSheet, hoje, salvando, servicos, money } = useAppData();
 
-  const { control, handleSubmit, getValues, setValue } = useForm({ defaultValues: toDefaults(editing, hoje) });
+  const { control, handleSubmit, getValues, setValue } = useForm({ defaultValues: toDefaults(editing, rascunho, hoje) });
 
   /**
    * Escolher o serviço sugere valor e duração dele — e, como na entrada, nunca
@@ -96,7 +100,18 @@ export function AgendaSheet() {
 
       <FormMoneyField control={control} name="value" label="Valor do serviço" />
 
-      <FormOptionGroup control={control} name="status" label="Status" options={STATUS_OPTIONS} />
+      {/* Recebido, o status não se escolhe mais: ele é a consequência da
+          entrada. Para desfazer, exclui-se a entrada em Entradas. */}
+      {editing?.recebido ? (
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", p: 1.5, borderRadius: `${custom.radius.md}px`, backgroundColor: t.accentRamp[100], color: t.accentRamp[800] }}>
+          <CheckCircleRoundedIcon sx={{ fontSize: 20 }} />
+          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+            Concluído · recebido {money(editing.recebido.valor)} via {editing.recebido.metodo}
+          </Typography>
+        </Stack>
+      ) : (
+        <FormOptionGroup control={control} name="status" label="Status" options={STATUS_OPTIONS} />
+      )}
 
       <Stack direction="row" spacing={1.25} sx={{ mt: 0.5 }}>
         {isEdit && (

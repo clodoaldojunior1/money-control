@@ -124,3 +124,52 @@ export function diaEMes(iso) {
 
 /** O item pertence ao período? Aceita qualquer objeto com `iso`. */
 export const noPeriodo = (periodo) => (item) => (item.iso || "").startsWith(periodo);
+
+// — semana (Agenda) —
+
+/** Desloca o dia em N dias. `deslocarDia("2026-12-31", 1)` → "2027-01-01". */
+export function deslocarDia(iso, dias) {
+  const d = dataDeISO(iso);
+  return isoDeData(new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias));
+}
+
+/** Os 7 dias (segunda a domingo) da semana que contém `iso`. */
+export function semanaDe(iso) {
+  const d = dataDeISO(iso);
+  // getDay(): domingo = 0. A semana da agenda começa na segunda.
+  const desdeSegunda = (d.getDay() + 6) % 7;
+  const segunda = deslocarDia(iso, -desdeSegunda);
+  return Array.from({ length: 7 }, (_, i) => deslocarDia(segunda, i));
+}
+
+/** "2026-12-14" → "SEG" */
+export function diaDaSemanaCurto(iso) {
+  return new Intl.DateTimeFormat(LOCALE, { weekday: "short" })
+    .format(dataDeISO(iso))
+    .replace(".", "")
+    .slice(0, 3)
+    .toUpperCase();
+}
+
+/** "2026-12-14" → "14" */
+export const numeroDoDia = (iso) => String(Number(iso.slice(8, 10)));
+
+/** "2026-12-15" → "ter, 15 dez" */
+export function diaCurtoComSemana(iso) {
+  return `${diaDaSemanaCurto(iso).toLowerCase()}, ${numeroDoDia(iso)} ${diaCurto(iso).split(" ")[1]}`;
+}
+
+/**
+ * Rótulo da semana: "Dezembro · 14 a 20", ou "Dez – Jan · 28 a 3" quando ela
+ * atravessa o mês.
+ */
+export function rotuloDaSemana(semana) {
+  const primeiro = semana[0];
+  const ultimo = semana[semana.length - 1];
+  const intervalo = `${numeroDoDia(primeiro)} a ${numeroDoDia(ultimo)}`;
+  const mesA = nomeDoMes(periodoDe(primeiro));
+  const mesB = nomeDoMes(periodoDe(ultimo));
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  if (mesA === mesB) return { mes: cap(mesA), intervalo };
+  return { mes: `${cap(mesA.slice(0, 3))} – ${cap(mesB.slice(0, 3))}`, intervalo };
+}

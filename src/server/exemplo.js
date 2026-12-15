@@ -98,7 +98,7 @@ export function dadosDeExemplo(hoje) {
   const hojeSemHora = dia(ano, mes, diaDeHoje);
   const agendamentos = [
     { cliente: "Bruna Salles", servico: "Volume russo", hora: "09:00", duracao: "2h30", status: "Concluído", valor: 260, data: hojeSemHora },
-    { cliente: "Carol Miranda", servico: "Manutenção 21 dias", hora: "11:45", duracao: "1h30", status: "Em atendimento", valor: 140, data: hojeSemHora },
+    { cliente: "Carol Miranda", servico: "Manutenção 21 dias", hora: "11:45", duracao: "1h30", status: "Confirmado", valor: 140, data: hojeSemHora },
     { cliente: "Júlia Prado", servico: "Fox eyes", hora: "14:00", duracao: "2h", status: "Confirmado", valor: 280, data: hojeSemHora },
     { cliente: "Larissa Reis", servico: "Remoção + design", hora: "16:30", duracao: "1h", status: "Confirmado", valor: 110, data: hojeSemHora },
     { cliente: "Aline Duarte", servico: "Volume brasileiro", hora: "18:00", duracao: "2h", status: "Aguardando sinal", valor: 240, data: hojeSemHora },

@@ -41,6 +41,7 @@ import { ConfigTab } from "./tabs/ConfigTab";
 
 import { GastoSheet } from "./sheets/GastoSheet";
 import { MovimentacaoSheet } from "./sheets/MovimentacaoSheet";
+import { ConcluirSheet } from "./sheets/ConcluirSheet";
 import { AgendaSheet } from "./sheets/AgendaSheet";
 import { EntradaSheet } from "./sheets/EntradaSheet";
 import { MaterialSheet } from "./sheets/MaterialSheet";
@@ -79,6 +80,8 @@ const SHEET_COMPONENTS = {
   movimentacao: MovimentacaoSheet,
   gasto: GastoSheet,
   agenda: AgendaSheet,
+  // Não tem FAB: só se abre pelo "Concluir e receber" de um bloco da Agenda.
+  concluir: ConcluirSheet,
   entrada: EntradaSheet,
   material: MaterialSheet,
 };

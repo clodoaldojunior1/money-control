@@ -2,11 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { BRL } from "../data/dominio";
-import { noPeriodo, periodoAnterior, periodoDe, periodoSeguinte } from "../lib/periodo";
+import { deslocarDia, noPeriodo, periodoAnterior, periodoDe, periodoSeguinte } from "../lib/periodo";
 import { criarEntrada, atualizarEntrada, excluirEntrada } from "../actions/entradas";
 import { criarGasto, atualizarGasto, excluirGasto } from "../actions/gastos";
 import { criarMaterial, atualizarMaterial, excluirMaterial } from "../actions/materiais";
-import { criarAgendamento, atualizarAgendamento, excluirAgendamento } from "../actions/agenda";
+import { criarAgendamento, atualizarAgendamento, excluirAgendamento, concluirAgendamento, desfazerConclusao } from "../actions/agenda";
 import { restaurarExemplo as restaurarExemploNoBanco, substituirDados } from "../actions/conta";
 import { atualizarPerfil, trocarSenha as trocarSenhaNoBanco } from "../actions/perfil";
 import { sair } from "../actions/sessao";
@@ -23,7 +23,9 @@ const AppDataContext = createContext(null);
  * excluído é gravá-lo de novo com o mesmo id.
  */
 const entradaDeFormulario = (v) => ({ cliente: v.client, servicoId: v.service, metodo: v.method, data: v.date, valor: v.value });
-const entradaDeRegistro = (e) => ({ cliente: e.client, servicoId: e.servicoId, metodo: e.method, data: e.iso, valor: e.value });
+// `agendamentoId`/`entradaId` só importam ao recriar um excluído: religam a
+// entrada ao atendimento que ela recebia. Na edição, a action os ignora.
+const entradaDeRegistro = (e) => ({ cliente: e.client, servicoId: e.servicoId, metodo: e.method, data: e.iso, valor: e.value, agendamentoId: e.agendamentoId });
 
 const gastoDeFormulario = (v) => ({ titulo: v.desc, tipo: v.tipo, subtipo: v.sub, data: v.data, valor: v.valor });
 const gastoDeRegistro = (g) => ({ titulo: g.title, tipo: g.tipo, subtipo: g.sub, data: g.iso, valor: g.value });
@@ -32,7 +34,7 @@ const materialDeFormulario = (v) => ({ nome: v.name, quantidade: v.qty, unidade:
 const materialDeRegistro = (m) => ({ nome: m.name, quantidade: m.qty, unidade: m.unit, custo: m.cost, minimo: m.min, compradoEm: m.iso });
 
 const agendamentoDeFormulario = (v) => ({ cliente: v.name, servicoId: v.service, data: v.date, hora: v.hour, duracao: v.dur, status: v.status, valor: v.value });
-const agendamentoDeRegistro = (a) => ({ cliente: a.name, servicoId: a.servicoId, data: a.date, hora: a.hour, duracao: a.dur, status: a.status, valor: a.value });
+const agendamentoDeRegistro = (a) => ({ cliente: a.name, servicoId: a.servicoId, data: a.date, hora: a.hour, duracao: a.dur, status: a.status, valor: a.value, entradaId: a.recebido?.entradaId });
 
 const comId = (registro, converter) => ({ id: registro.id, ...converter(registro) });
 
@@ -67,6 +69,9 @@ export function AppDataProvider({ children, hoje, dados }) {
   const { conta, servicos, items, materiais, agendamentos } = dados;
 
   const [periodo, setPeriodo] = useState(() => periodoDe(hoje));
+  // O dia da Agenda. Independe do `periodo`: olhar a semana que vem não
+  // muda o mês das finanças.
+  const [dia, setDia] = useState(hoje);
 
   const [tab, setTab] = useState("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -77,6 +82,9 @@ export function AppDataProvider({ children, hoje, dados }) {
   // Só um sheet abre por vez, então um único `editing` cobre as 4 entidades.
   const [sheet, setSheet] = useState(null);
   const [editing, setEditing] = useState(null);
+  // Valores iniciais de uma **criação** que já sabe algo (o dia selecionado,
+  // a hora do horário livre). Só vale com `editing` nulo.
+  const [rascunho, setRascunho] = useState(null);
 
   const [salvando, iniciarTransicao] = useTransition();
 
@@ -141,16 +149,19 @@ export function AppDataProvider({ children, hoje, dados }) {
   const closeSheet = useCallback(() => {
     setSheet(null);
     setEditing(null);
+    setRascunho(null);
   }, []);
 
-  const openSheet = useCallback((kind, record) => {
+  const openSheet = useCallback((kind, record, inicial) => {
     setSheet(kind);
     setEditing(record ?? null);
+    setRascunho(record ? null : inicial ?? null);
     setDrawerOpen(false);
   }, []);
 
   const openGasto = useCallback((item) => openSheet("gasto", item), [openSheet]);
-  const openAgenda = useCallback((ag) => openSheet("agenda", ag), [openSheet]);
+  /** Sem registro, cria no dia selecionado; `inicial` acrescenta a hora do Encaixar. */
+  const openAgenda = useCallback((ag, inicial) => openSheet("agenda", ag, { date: dia, ...inicial }), [openSheet, dia]);
   const openEntrada = useCallback((it) => openSheet("entrada", it), [openSheet]);
   const openMaterial = useCallback((m) => openSheet("material", m), [openSheet]);
 
@@ -206,6 +217,31 @@ export function AppDataProvider({ children, hoje, dados }) {
       closeSheet();
       toast("Agendamento cancelado", () =>
         executar(() => criarAgendamento(comId(anterior, agendamentoDeRegistro))));
+    });
+  }, [editing, closeSheet, toast, executar]);
+
+  /** Concluir e receber: o sheet edita o recebimento de um agendamento. */
+  const openConcluir = useCallback((ag) => openSheet("concluir", ag), [openSheet]);
+
+  const concluirAtendimento = useCallback((values) => {
+    const ag = editing;
+    if (!ag) return;
+    const recebimento = { servicoId: values.service, valor: values.value, metodo: values.method };
+    executar(() => concluirAgendamento(ag.id, recebimento), ({ entradaId, statusAnterior }) => {
+      closeSheet();
+      toast(`${BRL(Number(values.value))} de ${ag.name} registrado`, () =>
+        executar(() => desfazerConclusao(ag.id, { entradaId, statusAnterior })));
+    });
+  }, [editing, closeSheet, toast, executar]);
+
+  /** Saída secundária do sheet: marca Concluído sem lançar dinheiro. */
+  const soConcluir = useCallback(() => {
+    const ag = editing;
+    if (!ag) return;
+    executar(() => atualizarAgendamento(ag.id, { ...agendamentoDeRegistro(ag), status: "Concluído" }), () => {
+      closeSheet();
+      toast(`${ag.name} concluída`, () =>
+        executar(() => atualizarAgendamento(ag.id, agendamentoDeRegistro(ag))));
     });
   }, [editing, closeSheet, toast, executar]);
 
@@ -316,8 +352,18 @@ export function AppDataProvider({ children, hoje, dados }) {
   const contextualSheet = SHEET_POR_ABA[tab] ?? null;
 
   const openContextualSheet = useCallback(() => {
-    if (SHEET_POR_ABA[tab]) openSheet(SHEET_POR_ABA[tab], null);
-  }, [tab, openSheet]);
+    const kind = SHEET_POR_ABA[tab];
+    if (!kind) return;
+    // Na Agenda, o (+) agenda no dia que está na tela, não sempre hoje.
+    openSheet(kind, null, kind === "agenda" ? { date: dia } : null);
+  }, [tab, openSheet, dia]);
+
+  // — navegação de dia (Agenda) —
+  const irParaDia = useCallback((iso) => setDia(iso), []);
+  const irParaSemanaAnterior = useCallback(() => setDia((d) => deslocarDia(d, -7)), []);
+  const irParaSemanaSeguinte = useCallback(() => setDia((d) => deslocarDia(d, 7)), []);
+  const voltarParaHoje = useCallback(() => setDia(hoje), [hoje]);
+  const ehHoje = dia === hoje;
 
   // — navegação de período —
   const irParaPeriodoAnterior = useCallback(() => setPeriodo((p) => periodoAnterior(p)), []);
@@ -329,16 +375,33 @@ export function AppDataProvider({ children, hoje, dados }) {
   const soma = (lista) => lista.reduce((a, b) => a + b.value, 0);
 
   /**
-   * A agenda é do dia, não do período.
+   * A agenda é do dia selecionado (`dia`), não do período.
    *
    * O filtro é novo: com o seed mockado só existiam agendamentos de hoje, e a
    * lista inteira já era "o dia". Vindo do banco ela traz todos os dias, e sem
    * o recorte a tela de hoje mostraria o histórico inteiro.
    */
   const agenda = useMemo(
-    () => agendamentos.filter((a) => a.date === hoje),
-    [agendamentos, hoje],
+    () => agendamentos.filter((a) => a.date === dia),
+    [agendamentos, dia],
   );
+
+  /**
+   * O primeiro atendimento depois do dia selecionado (o estado vazio aponta
+   * para ele). Ordem total: dia, hora, id — armadilha 3.
+   */
+  const proximoAgendamento = useMemo(() => {
+    const depois = agendamentos.filter((a) => a.date > dia);
+    depois.sort((a, b) => a.date.localeCompare(b.date) || a.hour.localeCompare(b.hour) || a.id.localeCompare(b.id));
+    return depois[0] ?? null;
+  }, [agendamentos, dia]);
+
+  /** Quantos atendimentos cada dia tem — os pontinhos da faixa da semana. */
+  const contagemPorDia = useMemo(() => {
+    const mapa = {};
+    for (const a of agendamentos) mapa[a.date] = (mapa[a.date] ?? 0) + 1;
+    return mapa;
+  }, [agendamentos]);
 
   /** Materiais projetados como gasto de trabalho/variável (ver 3.3). */
   const materiaisComoGasto = useMemo(() => materiais.map((m) => ({
@@ -377,6 +440,9 @@ export function AppDataProvider({ children, hoje, dados }) {
     periodo, ehMesAtual,
     irParaPeriodoAnterior, irParaPeriodoSeguinte, voltarAoMesAtual,
 
+    dia, ehHoje, irParaDia, irParaSemanaAnterior, irParaSemanaSeguinte, voltarParaHoje,
+    contagemPorDia, proximoAgendamento, rascunho,
+
     servicos, items, materiais, agenda,
     ledgerOut, entradas, totals, faturamentoAnterior,
 
@@ -390,12 +456,14 @@ export function AppDataProvider({ children, hoje, dados }) {
     snack, undo,
 
     openGasto, saveGasto, removeGasto,
-    openAgenda, saveAgenda, removeAgenda,
+    openAgenda, saveAgenda, removeAgenda, openConcluir, concluirAtendimento, soConcluir,
     openEntrada, saveEntrada, removeEntrada,
     openMaterial, saveMaterial, removeMaterial,
   }), [
     money, hoje, conta, periodo, ehMesAtual,
     irParaPeriodoAnterior, irParaPeriodoSeguinte, voltarAoMesAtual,
+    dia, ehHoje, irParaDia, irParaSemanaAnterior, irParaSemanaSeguinte, voltarParaHoje,
+    contagemPorDia, proximoAgendamento, rascunho,
     servicos, items, materiais, agenda, ledgerOut, entradas, totals, faturamentoAnterior,
     tab, sheet, editing, drawerOpen, openDrawer, closeDrawer, closeSheet,
     openContextualSheet, contextualSheet,
@@ -403,7 +471,7 @@ export function AppDataProvider({ children, hoje, dados }) {
     salvarPerfil, trocarSenha, sairDaConta,
     filtro, snack, undo,
     openGasto, saveGasto, removeGasto,
-    openAgenda, saveAgenda, removeAgenda,
+    openAgenda, saveAgenda, removeAgenda, openConcluir, concluirAtendimento, soConcluir,
     openEntrada, saveEntrada, removeEntrada,
     openMaterial, saveMaterial, removeMaterial,
   ]);

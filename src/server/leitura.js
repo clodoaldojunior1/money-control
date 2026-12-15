@@ -34,6 +34,8 @@ const deEntrada = (e) => {
     service: e.servico.nome,
     servicoId: e.servicoId,
     method: e.metodo,
+    // O atendimento que esta entrada recebeu (Concluir e receber), ou null.
+    agendamentoId: e.agendamentoId,
     iso,
     date: diaCurto(iso),
     value: valor(e.valor),
@@ -81,6 +83,11 @@ const deAgendamento = (a) => ({
   dur: a.duracao,
   status: a.status,
   value: valor(a.valor),
+  // O que de fato entrou por este atendimento, ou null. É o "Recebido" do
+  // resumo do dia — o valor pode diferir do agendado.
+  recebido: a.entrada
+    ? { entradaId: a.entrada.id, valor: valor(a.entrada.valor), metodo: a.entrada.metodo }
+    : null,
 });
 
 /**
@@ -119,7 +126,11 @@ export async function carregarDados() {
     prisma.entrada.findMany({ ...doDono, ...comServico, orderBy: { data: "desc" } }),
     prisma.gasto.findMany({ ...doDono, orderBy: { data: "desc" } }),
     prisma.material.findMany({ ...doDono, orderBy: { compradoEm: "desc" } }),
-    prisma.agendamento.findMany({ ...doDono, ...comServico, orderBy: [{ data: "asc" }, { hora: "asc" }] }),
+    prisma.agendamento.findMany({
+      ...doDono,
+      include: { ...comServico.include, entrada: { select: { id: true, valor: true, metodo: true } } },
+      orderBy: [{ data: "asc" }, { hora: "asc" }],
+    }),
     prisma.servico.findMany({ ...doDono, orderBy: { nome: "asc" } }),
   ]);
 

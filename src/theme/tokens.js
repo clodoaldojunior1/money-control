@@ -63,6 +63,9 @@ export const tokens = {
     divider: "rgba(21,27,33,0.12)",
     danger: "#b3261e",
     warning: "#c98a2e",
+    // Texto sobre `alpha(warning, alphas.tint)` (selo "Aguardando sinal"). O
+    // próprio `warning` não alcança contraste de leitura sobre o fundo claro.
+    onWarningTint: "#8a5a12",
     // Superfície invertida em relação à página (snackbar). Escura no tema
     // claro, clara no escuro — as rampas viram junto, então os dois passos
     // continuam contrastando entre si.
@@ -119,6 +122,7 @@ export const tokens = {
     divider: "rgba(233,238,242,0.14)",
     danger: "#f2b8b5",
     warning: "#e0a94e",
+    onWarningTint: "#e0a94e",
     inverseSurface: "#c3c9ce",
     onInverseSurface: "#181e24",
     neutral: {

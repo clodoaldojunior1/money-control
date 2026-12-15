@@ -19,8 +19,13 @@ export async function criarEntrada(entrada) {
   return comResultado(async () => {
     const usuario = await requireUser();
     const servicoId = await servicoDoUsuario(prisma, entrada.servicoId, usuario.id);
+    // `agendamentoId` só chega no desfazer de uma exclusão, para a entrada
+    // voltar ligada ao atendimento que recebia. Só religa a um que é dela.
+    const agendamentoId = entrada.agendamentoId
+      ? (await prisma.agendamento.findFirst({ where: { id: entrada.agendamentoId, userId: usuario.id }, select: { id: true } }))?.id
+      : undefined;
     const criada = await prisma.entrada.create({
-      data: { ...campos(entrada), servicoId, userId: usuario.id, ...(entrada.id ? { id: entrada.id } : {}) },
+      data: { ...campos(entrada), servicoId, userId: usuario.id, ...(entrada.id ? { id: entrada.id } : {}), ...(agendamentoId ? { agendamentoId } : {}) },
     });
     revalidatePath("/app");
     return { id: criada.id };
