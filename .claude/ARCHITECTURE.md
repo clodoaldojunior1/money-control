@@ -370,12 +370,19 @@ régua: mostra um convite e o próximo atendimento.
 
 Bloco estreito (dividindo a largura com outro) não tem selo: o status fica na
 cor da faixa lateral, e o valor desce de linha. Em 190 px não cabem os dois.
+Abaixo de 48 px (o atendimento de 30min) o bloco é uma linha só: horário,
+nome e valor.
 
 **Concluir e receber é uma ação só** (`concluirAgendamento`, 5.4). A entrada
 guarda de onde veio em `Entrada.agendamentoId` (opcional, único, `SET NULL`):
 é isso que deixa o "Recebido" do resumo ser o dinheiro que entrou, e não a
 soma dos concluídos, e que impede receber duas vezes. Agendamento recebido não
 oferece mais o status no sheet — o status é consequência da entrada.
+Pelo mesmo motivo, "Concluído" não é opção de status no sheet (só aparece para
+quem já está assim, vindo do "Só concluir"): marcar à mão deixaria o
+atendimento fora da renda. Concluir sai do botão no bloco ou do "Concluir e
+receber" do sheet de edição — este é o único caminho para blocos de 30min e
+1h, onde o botão não cabe, e para concluir antes do fim.
 "Em atendimento" saiu do vocabulário (a migração regravou como Confirmado):
 virou estado derivado do relógio.
 

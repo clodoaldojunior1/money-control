@@ -16,6 +16,8 @@ import { horaDeMinutos } from "../../../lib/agenda";
 
 /** Altura a partir da qual o bloco cabe em três linhas (topo, nome, selo). */
 const ALTURA_COMPLETA = 88;
+/** Abaixo disso (o atendimento de 30min) o bloco vira uma linha só. */
+const ALTURA_MINIMA = 48;
 
 /** Faixa lateral e selo de cada estado. Só tokens: as rampas viram no escuro. */
 function aparencia(estado, status, t) {
@@ -77,7 +79,8 @@ export function BlocoAgendamento({ bloco, estado, rotulos, money, estreito, onAb
         position: "absolute",
         display: "flex",
         overflow: "hidden",
-        borderRadius: `${custom.radius.md + 2}px`,
+        // Com 28 px de altura, o raio normal vira pílula.
+        borderRadius: altura < ALTURA_MINIMA ? "8px" : `${custom.radius.md + 2}px`,
         backgroundColor: t.surface,
         boxShadow: destaque ? `inset 0 0 0 1.5px ${t.accent}` : t.shadow.sm,
         ...sx,
@@ -86,6 +89,28 @@ export function BlocoAgendamento({ bloco, estado, rotulos, money, estreito, onAb
       <CardActionArea onClick={onAbrir} aria-label={descricao} sx={{ position: "absolute", inset: 0 }} />
       <Box sx={{ width: 4, flexShrink: 0, backgroundColor: faixa }} />
 
+      {altura < ALTURA_MINIMA ? (
+        // Uma linha: horário, nome e valor. O status fica na cor da faixa e
+        // no aria-label; o "Concluir e receber" se alcança abrindo o bloco.
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            px: estreito ? 1 : 1.5,
+            alignItems: "center",
+            pointerEvents: "none",
+            color: apagado ? "text.secondary" : "text.primary",
+          }}
+        >
+          {!estreito && (
+            <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: "text.secondary", flexShrink: 0 }}>{horaDeMinutos(ini)}</Typography>
+          )}
+          <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 800, flex: 1, minWidth: 0 }}>{ag.name}</Typography>
+          {!estreito && <Typography sx={{ fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{money(ag.value)}</Typography>}
+        </Stack>
+      ) : (
       <Stack
         sx={{
           flex: 1,
@@ -146,6 +171,7 @@ export function BlocoAgendamento({ bloco, estado, rotulos, money, estreito, onAb
           </>
         )}
       </Stack>
+      )}
     </Card>
   );
 }

@@ -10,7 +10,11 @@
 /** Janela padrão do dia, ampliada quando há atendimento fora dela. */
 const JANELA_PADRAO = { inicio: 8 * 60, fim: 18 * 60 };
 
-/** A menor duração oferecida (`DURATIONS`). Menos que isso não é vaga. */
+/**
+ * O menor horário livre que vira "Encaixar cliente". Fica em 1 h mesmo com o
+ * atendimento de 30min existindo: um encaixe de meia hora tem 32 px de altura,
+ * pouco para o rótulo, e raramente é o que ela procura.
+ */
 export const MENOR_VAGA = 60;
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -26,9 +30,12 @@ export function horaDeMinutos(total) {
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
-/** "2h30" → 150, "1h" → 60. Formato desconhecido vale uma hora. */
+/** "2h30" → 150, "1h" → 60, "30min" → 30. Formato desconhecido vale uma hora. */
 export function duracaoEmMinutos(duracao) {
-  const m = /^(\d+)h(\d{1,2})?$/.exec(String(duracao).trim());
+  const texto = String(duracao).trim();
+  const soMinutos = /^(\d+)\s*min$/.exec(texto);
+  if (soMinutos) return Number(soMinutos[1]) || 60;
+  const m = /^(\d+)h(\d{1,2})?$/.exec(texto);
   if (!m) return 60;
   return Number(m[1]) * 60 + Number(m[2] || 0);
 }

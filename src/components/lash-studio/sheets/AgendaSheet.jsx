@@ -6,6 +6,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import { useTheme, alpha } from "@mui/material/styles";
 import { alphas } from "../../../theme/tokens";
 import { useAppData } from "../../../context/AppDataProvider";
@@ -18,7 +19,15 @@ import { FormServicoField } from "../ui/form/FormServicoField";
 import { FormOptionGroup } from "../ui/form/FormOptionGroup";
 
 const DUR_OPTIONS = DURATIONS.map((d) => ({ value: d, label: d }));
-const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: s }));
+/**
+ * "Concluído" não se escolhe aqui: concluir é o botão "Concluir e receber",
+ * que lança a entrada junto. Marcar o status à mão deixaria o atendimento
+ * fora da renda sem ninguém perceber. Só aparece para quem já está concluído
+ * sem recebimento ("Só concluir"), para poder voltar atrás.
+ */
+const opcoesDeStatus = (atual) => STATUSES
+  .filter((s) => s !== "Concluído" || atual === "Concluído")
+  .map((s) => ({ value: s, label: s }));
 
 // `rascunho` é o que a criação já sabe: o dia que estava na tela e, vindo do
 // "Encaixar cliente", a hora do horário livre.
@@ -29,7 +38,7 @@ const toDefaults = (ag, rascunho, hoje) => (ag
 export function AgendaSheet() {
   const { custom } = useTheme();
   const t = custom.tokens;
-  const { editing, rascunho, isEdit, saveAgenda, removeAgenda, closeSheet, hoje, salvando, servicos, money } = useAppData();
+  const { editing, rascunho, isEdit, saveAgenda, removeAgenda, closeSheet, openConcluir, hoje, salvando, servicos, money } = useAppData();
 
   const { control, handleSubmit, getValues, setValue } = useForm({ defaultValues: toDefaults(editing, rascunho, hoje) });
 
@@ -110,7 +119,23 @@ export function AgendaSheet() {
           </Typography>
         </Stack>
       ) : (
-        <FormOptionGroup control={control} name="status" label="Status" options={STATUS_OPTIONS} />
+        <>
+          <FormOptionGroup control={control} name="status" label="Status" options={opcoesDeStatus(editing?.status)} />
+          {/* Sem recebimento ainda: é daqui que se conclui um atendimento curto
+              (o bloco de 30min ou 1h não tem espaço para o botão) ou um que
+              acabou antes da hora. Alterações não salvas neste sheet se perdem. */}
+          {isEdit && (
+            <Button
+              variant="outlined"
+              onClick={() => openConcluir(editing)}
+              disabled={salvando}
+              startIcon={<PaymentsRoundedIcon />}
+              sx={{ fontWeight: 800 }}
+            >
+              Concluir e receber
+            </Button>
+          )}
+        </>
       )}
 
       <Stack direction="row" spacing={1.25} sx={{ mt: 0.5 }}>

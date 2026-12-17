@@ -11,7 +11,7 @@ import {
 } from "../../../lib/agenda";
 import { BlocoAgendamento } from "./BlocoAgendamento";
 
-/** 64 px por hora: o bloco de 1h (a menor duração) ainda cabe em duas linhas. */
+/** 64 px por hora: o bloco de 1h cabe em duas linhas; o de 30min, em uma. */
 const PX_POR_MINUTO = 64 / 60;
 /** Coluna das horas, à esquerda dos blocos. */
 const COLUNA_HORAS = 52;

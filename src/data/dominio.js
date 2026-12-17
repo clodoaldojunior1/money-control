@@ -14,7 +14,7 @@ export const BRL = (n) =>
 // no banco, como catálogo por conta (tabela `Servico`), e a lista inicial que
 // uma conta nova recebe está em `src/server/exemplo.js`.
 
-export const DURATIONS = ["1h", "1h30", "2h", "2h30"];
+export const DURATIONS = ["30min", "1h", "1h30", "2h", "2h30"];
 export const STATUSES = ["Confirmado", "Aguardando sinal", "Concluído"];
 export const METHODS = ["Pix", "Cartão", "Dinheiro"];
 export const UNITS = ["un", "par", "bandeja", "ml"];
