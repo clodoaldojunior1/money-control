@@ -138,6 +138,11 @@ Comandos de banco: `yarn db:migrate`, `db:seed`, `db:studio`. Segredos em
 
 ### Próximos passos
 
+**Próximo: sistema fechado e pipeline de CI/CD** — plano em
+[`.claude/PLANO-CICD.md`](.claude/PLANO-CICD.md), etapa por etapa: limpeza,
+testes, migração fora do build com banco por PR, segurança, acabamento e a
+pipeline. Até a etapa 7, push na `main` continua publicando sem checagem.
+
 **Em andamento: deixar o app enxuto e com acabamento premium** — plano, decisões
 e fases em [`.claude/PLANO-ENXUTO.md`](.claude/PLANO-ENXUTO.md). Fase 1 (podar o
 que não funciona) feita; seguem estados vazios/erro/carregando, tema
