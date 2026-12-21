@@ -377,6 +377,15 @@ precisa mostrar: **todo "não concluído" tem o botão**, em qualquer duração.
 Nada de conteúdo cortado; o preço é a régua não ser uniforme num dia com
 pendências.
 
+**Bloco alto mostra mais, não estica o mesmo** (divulgação progressiva por
+altura, como o Google Agenda e as agendas de salão). A partir de 88 px o
+bloco empilha um dado por linha: horário e valor; nome e selo; serviço. A
+partir de 110 px, o recebimento ("R$ 150,00 recebido via Pix", ou "Sem
+recebimento registrado" em âmbar, que é o furo do "Só concluir"). Com o
+botão de concluir, os degraus sobem a altura dele. O espaço que sobra
+abaixo disso é a duração, e fica: é ele que mostra quanto do dia o
+atendimento ocupa.
+
 **O selo de status fica sempre à direita da linha do nome**, em todo
 tamanho: com texto quando cabe, só o ícone no bloco de uma linha e no
 estreito (dividindo a largura) — ✓ concluído, relógio não concluído, ponto

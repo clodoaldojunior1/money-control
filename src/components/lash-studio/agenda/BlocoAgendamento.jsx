@@ -9,6 +9,7 @@ import Button from "@mui/material/Button";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTheme, alpha } from "@mui/material/styles";
 import { alphas } from "../../../theme/tokens";
 import { tagSx } from "../../../theme/tagStyles";
@@ -26,6 +27,16 @@ export const ALTURA_DO_LAYOUT = { linha: 0, duasLinhas: 58, acao: 116 };
 
 /** Abaixo disso, na escala, o bloco é de uma linha só. */
 export const ALTURA_DE_UMA_LINHA = 48;
+
+/**
+ * Bloco alto não estica o que já mostra: mostra mais, um dado por linha
+ * (como as agendas de salão e o Google Agenda fazem por altura). A partir
+ * destas alturas o serviço ganha linha própria, e depois o recebimento.
+ * Com o botão de concluir, os degraus sobem a altura dele.
+ */
+const ALTURA_EMPILHADO = 88;
+const ALTURA_COM_DETALHE = 110;
+const ALTURA_DO_BOTAO = 52;
 
 /**
  * Faixa lateral e selo de cada estado. Só tokens: as rampas viram no escuro.
@@ -73,6 +84,17 @@ function Selo({ texto, estilo, icone: Icone, soIcone }) {
 }
 
 /**
+ * A linha de detalhe de um bloco alto: o que aconteceu com o dinheiro.
+ * Só o concluído tem; os outros estados já dizem tudo no selo.
+ */
+function detalheDe(estado, ag, money) {
+  if (estado !== "concluido") return null;
+  return ag.recebido
+    ? { Icone: PaymentsRoundedIcon, texto: `${money(ag.recebido.valor)} recebido via ${ag.recebido.metodo}` }
+    : { Icone: InfoOutlinedIcon, texto: "Sem recebimento registrado", cor: "aviso" };
+}
+
+/**
  * Um atendimento na linha do tempo.
  *
  * O bloco inteiro é um botão (abre a edição). O "Concluir e receber" fica
@@ -81,6 +103,9 @@ function Selo({ texto, estilo, icone: Icone, soIcone }) {
  *
  * O selo de status fica **sempre à direita da linha do nome**, em qualquer
  * layout: muda só se cabe o texto ou só o ícone.
+ *
+ * Alto o bastante, o bloco empilha: nome e selo, serviço e, por fim, o
+ * recebimento — um dado por linha, em vez de espaço vazio.
  *
  * `estreito` vale quando a largura é dividida com outro atendimento que se
  * cruza com este: sai o serviço, o horário mostra só o início e o selo vira
@@ -95,6 +120,9 @@ export function BlocoAgendamento({ bloco, estado, layout, rotulos, money, estrei
   const umaLinha = layout === "linha";
   const comAcao = layout === "acao" && onConcluir;
   const folgado = sx.height >= 88;
+  const extra = comAcao ? ALTURA_DO_BOTAO : 0;
+  const empilhado = sx.height >= ALTURA_EMPILHADO + extra;
+  const detalhe = sx.height >= ALTURA_COM_DETALHE + extra ? detalheDe(estado, ag, money) : null;
 
   const valor = (tamanho) => (
     <Typography sx={{ fontSize: tamanho, fontWeight: 800, flexShrink: 0 }}>{money(ag.value)}</Typography>
@@ -165,15 +193,31 @@ export function BlocoAgendamento({ bloco, estado, layout, rotulos, money, estrei
             {valor(14)}
           </Stack>
 
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-            <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flexShrink: estreito ? 1 : 0, minWidth: 0, maxWidth: estreito ? "none" : "60%" }}>{ag.name}</Typography>
-            {estreito ? <Box sx={{ flex: 1 }} /> : (
-              <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary", flex: 1, minWidth: 0 }}>
-                {ag.service} · {ag.dur}
-              </Typography>
-            )}
-            {seloDoBloco}
-          </Stack>
+          {empilhado ? (
+            <>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+                <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flex: 1, minWidth: 0 }}>{ag.name}</Typography>
+                {seloDoBloco}
+              </Stack>
+              <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary" }}>{ag.service} · {ag.dur}</Typography>
+              {detalhe && (
+                <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", minWidth: 0, color: detalhe.cor === "aviso" ? t.onWarningTint : "text.secondary" }}>
+                  <detalhe.Icone sx={{ fontSize: 14, flexShrink: 0 }} />
+                  <Typography noWrap sx={{ fontSize: 12, fontWeight: 600 }}>{detalhe.texto}</Typography>
+                </Stack>
+              )}
+            </>
+          ) : (
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+              <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flexShrink: estreito ? 1 : 0, minWidth: 0, maxWidth: estreito ? "none" : "60%" }}>{ag.name}</Typography>
+              {estreito ? <Box sx={{ flex: 1 }} /> : (
+                <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary", flex: 1, minWidth: 0 }}>
+                  {ag.service} · {ag.dur}
+                </Typography>
+              )}
+              {seloDoBloco}
+            </Stack>
+          )}
 
           {comAcao && (
             <>
