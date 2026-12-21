@@ -358,7 +358,7 @@ semana (`FaixaSemana`) navega por ele; o (+) e o "Encaixar cliente" criam **no
 dia que está na tela** (o `rascunho` do provider leva o dia e, no encaixe, a
 hora). `contagemPorDia` alimenta os pontinhos.
 
-**A linha do tempo é proporcional** (64 px por hora, janela 08–18 ampliada
+**A linha do tempo parte de uma escala proporcional** (64 px por hora, janela 08–18 ampliada
 para caber o dia). A geometria mora em `lib/agenda.js`, pura: atendimentos que
 se cruzam dividem colunas, e todo intervalo de 1 h ou mais sem ninguém vira
 vaga. O estado de cada bloco é **derivado, nunca gravado** — concluído, a
@@ -368,10 +368,22 @@ falta um selo, mas nunca aparece um errado. Dia passado não oferece vaga; hoje
 só oferece do próximo meio-hora em diante. Dia sem atendimento não desenha a
 régua: mostra um convite e o próximo atendimento.
 
-Bloco estreito (dividindo a largura com outro) não tem selo: o status fica na
-cor da faixa lateral, e o valor desce de linha. Em 190 px não cabem os dois.
-Abaixo de 48 px (o atendimento de 30min) o bloco é uma linha só: horário,
-nome e valor.
+**Proporcional até onde o conteúdo cabe** (`escalaElastica`). Cada bloco tem
+um layout, e cada layout uma altura mínima (`ALTURA_DO_LAYOUT`): uma linha
+(30min), duas linhas, ou duas linhas mais o "Concluir e receber". Quando a
+duração não dá essa altura, os trechos do dia que o bloco cobre esticam — e
+com eles as horas, os vizinhos e as vagas dali. O layout sai do que o bloco
+precisa mostrar: **todo "não concluído" tem o botão**, em qualquer duração.
+Nada de conteúdo cortado; o preço é a régua não ser uniforme num dia com
+pendências.
+
+**O selo de status fica sempre à direita da linha do nome**, em todo
+tamanho: com texto quando cabe, só o ícone no bloco de uma linha e no
+estreito (dividindo a largura) — ✓ concluído, relógio não concluído, ponto
+para o resto. Estreito, o horário mostra só o início e o serviço sai.
+"Não concluído" tem faixa e contorno âmbar (o "Aguardando sinal" também é
+âmbar, sem contorno e com o ponto): antes, a faixa era igual à do concluído e
+um bloco de 30min pendente não se distinguia de um pago.
 
 **Concluir e receber é uma ação só** (`concluirAgendamento`, 5.4). A entrada
 guarda de onde veio em `Entrada.agendamentoId` (opcional, único, `SET NULL`):

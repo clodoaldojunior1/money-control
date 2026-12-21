@@ -104,6 +104,50 @@ export function montarDia(agenda) {
 }
 
 /**
+ * A escala do dia: minuto → pixel, proporcional **até onde o conteúdo cabe**.
+ *
+ * O dia é cortado em trechos nos limites de cada hora e de cada atendimento.
+ * Cada trecho começa com `pxPorMinuto`. Quando um bloco precisa de mais altura
+ * do que a duração dele dá (`alturaMinima(bloco)`, já com a folga), os trechos
+ * que ele cobre crescem na mesma proporção — e, com eles, as horas, os
+ * vizinhos e os horários livres que caem ali. O resto do dia fica intacto.
+ *
+ * Só cresce, nunca encolhe: um bloco esticado por outro (sobreposição) fica
+ * maior, nunca cortado. Devolve `y(minuto)` a partir de 0 e a altura total.
+ */
+export function escalaElastica({ inicio, fim, blocos }, alturaMinima, pxPorMinuto) {
+  const marcos = new Set([inicio, fim]);
+  for (let m = inicio; m <= fim; m += 60) marcos.add(m);
+  for (const b of blocos) { marcos.add(b.ini); marcos.add(b.fim); }
+  const pontos = [...marcos].filter((m) => m >= inicio && m <= fim).sort((a, b) => a - b);
+  const alturas = pontos.slice(1).map((m, i) => (m - pontos[i]) * pxPorMinuto);
+
+  for (const b of blocos) {
+    const precisa = alturaMinima(b);
+    if (!precisa) continue;
+    const i0 = pontos.indexOf(b.ini);
+    const i1 = pontos.indexOf(b.fim);
+    let tem = 0;
+    for (let i = i0; i < i1; i++) tem += alturas[i];
+    if (tem <= 0 || tem >= precisa) continue;
+    const fator = precisa / tem;
+    for (let i = i0; i < i1; i++) alturas[i] *= fator;
+  }
+
+  const topos = [0];
+  for (const h of alturas) topos.push(topos[topos.length - 1] + h);
+
+  const y = (min) => {
+    if (min <= pontos[0]) return 0;
+    for (let i = 0; i < alturas.length; i++) {
+      if (min <= pontos[i + 1]) return topos[i] + ((min - pontos[i]) / (pontos[i + 1] - pontos[i])) * alturas[i];
+    }
+    return topos[topos.length - 1];
+  };
+  return { y, altura: topos[topos.length - 1] };
+}
+
+/**
  * O estado de um atendimento na tela. Derivado, nunca gravado.
  *
  * - `concluido` — o status gravado
