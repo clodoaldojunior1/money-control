@@ -381,8 +381,10 @@ pendências.
 altura, como o Google Agenda e as agendas de salão). A partir de 88 px o
 bloco empilha um dado por linha: horário e valor; nome e selo; serviço. A
 partir de 110 px, o recebimento ("R$ 150,00 recebido via Pix", ou "Sem
-recebimento registrado" em âmbar, que é o furo do "Só concluir"). Com o
-botão de concluir, os degraus sobem a altura dele. O espaço que sobra
+recebimento registrado" em âmbar, que é o furo do "Só concluir"). A partir de
+140 px é **um dado por linha**: horário, nome, serviço, valor, status (com
+texto, mesmo estreito) e, com 164 px, o recebimento. Com o botão de
+concluir, os degraus sobem a altura dele (48 px). O espaço que sobra
 abaixo disso é a duração, e fica: é ele que mostra quanto do dia o
 atendimento ocupa.
 

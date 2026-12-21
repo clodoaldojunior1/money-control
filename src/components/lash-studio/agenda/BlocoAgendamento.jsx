@@ -33,10 +33,16 @@ export const ALTURA_DE_UMA_LINHA = 48;
  * (como as agendas de salão e o Google Agenda fazem por altura). A partir
  * destas alturas o serviço ganha linha própria, e depois o recebimento.
  * Com o botão de concluir, os degraus sobem a altura dele.
+ *
+ * A partir de `ALTURA_EM_PILHA` é **um dado por linha**: horário, nome,
+ * serviço, valor, status (sempre com texto, mesmo estreito) e recebimento.
+ * As alturas somam o que cada linha ocupa, com o respiro de cima e de baixo.
  */
 const ALTURA_EMPILHADO = 88;
 const ALTURA_COM_DETALHE = 110;
-const ALTURA_DO_BOTAO = 52;
+const ALTURA_EM_PILHA = 140;
+const ALTURA_EM_PILHA_COM_DETALHE = 164;
+const ALTURA_DO_BOTAO = 48;
 
 /**
  * Faixa lateral e selo de cada estado. Só tokens: as rampas viram no escuro.
@@ -121,8 +127,21 @@ export function BlocoAgendamento({ bloco, estado, layout, rotulos, money, estrei
   const comAcao = layout === "acao" && onConcluir;
   const folgado = sx.height >= 88;
   const extra = comAcao ? ALTURA_DO_BOTAO : 0;
+  const emPilha = sx.height >= ALTURA_EM_PILHA + extra;
   const empilhado = sx.height >= ALTURA_EMPILHADO + extra;
-  const detalhe = sx.height >= ALTURA_COM_DETALHE + extra ? detalheDe(estado, ag, money) : null;
+  const cabeDetalhe = sx.height >= (emPilha ? ALTURA_EM_PILHA_COM_DETALHE : ALTURA_COM_DETALHE) + extra;
+  const detalhe = cabeDetalhe ? detalheDe(estado, ag, money) : null;
+  const linhaDeDetalhe = detalhe && (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", minWidth: 0, color: detalhe.cor === "aviso" ? t.onWarningTint : "text.secondary" }}>
+      <detalhe.Icone sx={{ fontSize: 14, flexShrink: 0 }} />
+      <Typography noWrap sx={{ fontSize: 12, fontWeight: 600 }}>{detalhe.texto}</Typography>
+    </Stack>
+  );
+  const etiqueta = rotulos.etiqueta && (
+    <Box sx={{ px: 1, height: 20, display: "flex", alignItems: "center", borderRadius: 999, backgroundColor: t.accent2, color: t.onAccent, fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
+      {rotulos.etiqueta}
+    </Box>
+  );
 
   const valor = (tamanho) => (
     <Typography sx={{ fontSize: tamanho, fontWeight: 800, flexShrink: 0 }}>{money(ag.value)}</Typography>
@@ -175,48 +194,58 @@ export function BlocoAgendamento({ bloco, estado, layout, rotulos, money, estrei
             minWidth: 0,
             px: estreito ? 1.25 : 1.5,
             py: folgado || comAcao ? 1.5 : 1,
-            gap: 0.375,
+            gap: emPilha ? 0.5 : 0.375,
             pointerEvents: "none",
             color: apagado ? "text.secondary" : "text.primary",
           }}
         >
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-            <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 700, color: "text.secondary", flexShrink: 0 }}>
-              {estreito ? horaDeMinutos(ini) : `${horaDeMinutos(ini)} – ${horaDeMinutos(fim)}`}
-            </Typography>
-            {rotulos.etiqueta && !estreito && (
-              <Box sx={{ px: 1, height: 20, display: "flex", alignItems: "center", borderRadius: 999, backgroundColor: t.accent2, color: t.onAccent, fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" }}>
-                {rotulos.etiqueta}
-              </Box>
-            )}
-            <Box sx={{ flex: 1 }} />
-            {valor(14)}
-          </Stack>
-
-          {empilhado ? (
+          {emPilha ? (
+            // Um dado por linha.
             <>
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-                <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flex: 1, minWidth: 0 }}>{ag.name}</Typography>
-                {seloDoBloco}
+                <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 700, color: "text.secondary", minWidth: 0 }}>
+                  {horaDeMinutos(ini)} – {horaDeMinutos(fim)}
+                </Typography>
+                {!estreito && etiqueta}
               </Stack>
+              <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800 }}>{ag.name}</Typography>
               <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary" }}>{ag.service} · {ag.dur}</Typography>
-              {detalhe && (
-                <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", minWidth: 0, color: detalhe.cor === "aviso" ? t.onWarningTint : "text.secondary" }}>
-                  <detalhe.Icone sx={{ fontSize: 14, flexShrink: 0 }} />
-                  <Typography noWrap sx={{ fontSize: 12, fontWeight: 600 }}>{detalhe.texto}</Typography>
-                </Stack>
-              )}
+              {valor(14)}
+              <Stack direction="row"><Selo texto={rotulos.selo} estilo={selo} icone={icone} /></Stack>
+              {linhaDeDetalhe}
             </>
           ) : (
+            <>
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-              <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flexShrink: estreito ? 1 : 0, minWidth: 0, maxWidth: estreito ? "none" : "60%" }}>{ag.name}</Typography>
-              {estreito ? <Box sx={{ flex: 1 }} /> : (
-                <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary", flex: 1, minWidth: 0 }}>
-                  {ag.service} · {ag.dur}
-                </Typography>
-              )}
-              {seloDoBloco}
+              <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 700, color: "text.secondary", flexShrink: 0 }}>
+                {estreito ? horaDeMinutos(ini) : `${horaDeMinutos(ini)} – ${horaDeMinutos(fim)}`}
+              </Typography>
+              {!estreito && etiqueta}
+              <Box sx={{ flex: 1 }} />
+              {valor(14)}
             </Stack>
+
+            {empilhado ? (
+              <>
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flex: 1, minWidth: 0 }}>{ag.name}</Typography>
+                  {seloDoBloco}
+                </Stack>
+                <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary" }}>{ag.service} · {ag.dur}</Typography>
+                {linhaDeDetalhe}
+              </>
+            ) : (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+                <Typography noWrap sx={{ fontSize: 15.5, fontWeight: 800, flexShrink: estreito ? 1 : 0, minWidth: 0, maxWidth: estreito ? "none" : "60%" }}>{ag.name}</Typography>
+                {estreito ? <Box sx={{ flex: 1 }} /> : (
+                  <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary", flex: 1, minWidth: 0 }}>
+                    {ag.service} · {ag.dur}
+                  </Typography>
+                )}
+                {seloDoBloco}
+              </Stack>
+            )}
+            </>
           )}
 
           {comAcao && (
