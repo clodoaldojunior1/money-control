@@ -211,43 +211,47 @@ export function Login() {
 
             {erro && <Alert severity="error" sx={{ fontSize: 13 }}>{erro}</Alert>}
 
-            <Stack spacing={1}>
-              <FormTextField
-                control={control}
-                name="email"
-                label="E-mail"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="voce@studio.com"
-                reserveHelperText
-                rules={{
-                  required: "Informe seu e-mail.",
-                  pattern: { value: EMAIL_VALIDO, message: "E-mail inválido." },
-                }}
-              />
+            {/* Um <form> de verdade: Enter em qualquer campo envia, como em todo
+                login, e o gerenciador de senhas do navegador reconhece a tela. */}
+            <Stack component="form" noValidate spacing={2.5} onSubmit={handleSubmit(entrar)}>
+              <Stack spacing={1}>
+                <FormTextField
+                  control={control}
+                  name="email"
+                  label="E-mail"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="voce@studio.com"
+                  reserveHelperText
+                  rules={{
+                    required: "Informe seu e-mail.",
+                    pattern: { value: EMAIL_VALIDO, message: "E-mail inválido." },
+                  }}
+                />
 
-              <FormPasswordField
-                control={control}
-                name="senha"
-                label="Senha"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                rules={{
-                  required: "Informe sua senha.",
-                  minLength: { value: 6, message: "A senha tem no mínimo 6 caracteres." },
-                }}
-              />
+                <FormPasswordField
+                  control={control}
+                  name="senha"
+                  label="Senha"
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  rules={{
+                    required: "Informe sua senha.",
+                    minLength: { value: 6, message: "A senha tem no mínimo 6 caracteres." },
+                  }}
+                />
+              </Stack>
+
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={entrando}
+                sx={{ py: 1.9, fontSize: 17, fontWeight: 800, borderRadius: 999 }}
+              >
+                {entrando ? "Entrando…" : "Entrar"}
+              </Button>
             </Stack>
-
-            <Button
-              variant="contained"
-              onClick={handleSubmit(entrar)}
-              disabled={entrando}
-              sx={{ py: 1.9, fontSize: 17, fontWeight: 800, borderRadius: 999 }}
-            >
-              {entrando ? "Entrando…" : "Entrar"}
-            </Button>
 
             <Typography sx={{ textAlign: "center", fontSize: 15, color: "text.secondary" }}>
               Ainda não tem conta?{" "}
