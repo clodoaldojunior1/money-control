@@ -109,10 +109,13 @@ export async function desfazerConclusao(id, { entradaId, statusAnterior }) {
   return comResultado(async () => {
     const usuario = await requireUser();
     const status = texto(statusAnterior, "Status");
-    await prisma.$transaction([
+    const [, { count }] = await prisma.$transaction([
       prisma.entrada.deleteMany({ where: { id: entradaId, userId: usuario.id, agendamentoId: id } }),
       prisma.agendamento.updateMany({ where: { id, userId: usuario.id }, data: { status } }),
     ]);
+    // Com um id de outra conta, os dois `where` não casam e nada muda; sem
+    // esta checagem a resposta ainda seria de sucesso.
+    if (!count) return { erro: "Agendamento não encontrado." };
     revalidatePath("/app");
     return { id };
   });

@@ -20,7 +20,7 @@ projeto não tem nenhum teste.
 | Etapa | Estado |
 |---|---|
 | 1 — limpeza | ✅ 2026-12-28 |
-| 2 — testes | ⬜ |
+| 2 — testes | ✅ 2026-12-29 |
 | 3 — migração fora do build e banco por PR | ⬜ |
 | 4 — segurança | ⬜ |
 | 5 — acabamento do produto | ⬜ |
@@ -78,7 +78,6 @@ iguais nos dois temas.
   fonte pela mesma variável `--font-app`
 - Os arquivos de agente e da CLI da Neon saíram do git mas ficam na máquina,
   agora no `.gitignore`
-- O README ganhou "como rodar os testes" na etapa 2, quando eles existirem
 - Achado no caminho: o `prisma.config.ts` sobrescreve a `DATABASE_URL` com o
   `.env.local` (armadilha 13 do CLAUDE.md). Vale tratar na etapa 3, quando a
   migração ganhar passo próprio
@@ -106,6 +105,30 @@ pelo navegador.
 
 **Pronto quando:** `yarn test` passa local, e um teste quebrado de propósito
 (trocar `isoDeDataUTC` pelo getter local) fica vermelho.
+
+**Feito em 2026-12-29:**
+
+- Vitest 5, `yarn test`, 86 testes em 5 arquivos ao lado do código
+  (`src/**/*.test.js`). O fuso fica fixo em `America/Sao_Paulo` no
+  `vitest.config.mjs`: em UTC, o getter local e o UTC dão o mesmo dia e o
+  teste das armadilhas 7 e 8 não provaria nada
+- Trocar `isoDeDataUTC` pelo getter local deixa 5 testes vermelhos
+- O isolamento (`src/actions/isolamento.test.js`) roda com
+  `TEST_DATABASE_URL` e fica pulado sem ela. Já rodou de verdade, num branch
+  temporário da Neon criado a partir do `development` e apagado em seguida:
+  18 de 18. Cada sonda foi validada: tirar o `userId` de um `where` ou
+  desfazer uma das correções abaixo deixa o teste correspondente vermelho
+- O isolamento achou dois furos, corrigidos:
+  - `desfazerConclusao` com o id de outra conta não mexia em nada, mas
+    respondia sucesso. Agora responde "Agendamento não encontrado."
+  - `substituirDados` aceitava um `servicoId` de outra conta, e a leitura
+    passava a mostrar o nome do serviço dela. A trava de `NODE_ENV` deixa a
+    ação só no `yarn dev` (preview e produção são `production`), então nunca
+    esteve exposta; mas a doc dizia que nenhum id de outra conta era
+    alcançável dali. Agora todo lançamento tem que apontar para um serviço do
+    próprio retrato
+- Para a etapa 3: o CI precisa do mesmo branch descartável por execução, e da
+  `TEST_DATABASE_URL` dele
 
 ### Etapa 3 — migração fora do build e banco por PR
 

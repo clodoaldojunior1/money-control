@@ -180,7 +180,7 @@ candidatos em 6.4 do ARCHITECTURE:
 
 ## Verificação
 
-`yarn lint` + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
+`yarn lint` + `yarn test` + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
 FAB → sheet → salvar/editar/excluir com desfazer) e conferir o console limpo.
 Salvar, editar e excluir se conferem **no banco**, incluindo a data; o desfazer
 de uma exclusão tem que devolver o mesmo id.

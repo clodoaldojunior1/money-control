@@ -86,6 +86,8 @@ semana, linha do tempo, concluir e receber (com migração) e o fim do
 
 ## Fase 4 — testes (pela skill de testes)
 
+Itens 1 a 3 feitos em 2026-12-29, na etapa 2 do [`PLANO-CICD.md`](PLANO-CICD.md).
+
 1. `periodo.js`: virada de mês e de ano, UTC, `deslocarPeriodo`
 2. `leitura.js`: Decimal → Number, `@db.Date` → ISO, derivados
 3. Isolamento entre contas: A não altera nem exclui registro de B, em cada action

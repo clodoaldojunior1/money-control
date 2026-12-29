@@ -5,13 +5,14 @@ import { prisma } from "../lib/prisma";
 import { requireUser } from "../server/usuario";
 import { dadosDeExemplo } from "../server/exemplo";
 import { randomUUID } from "node:crypto";
-import { comResultado, dia, diaISO, dinheiro, hora, inteiro, texto, umDe } from "../server/escrita";
+import { DadoInvalido, comResultado, dia, diaISO, dinheiro, hora, inteiro, texto, umDe } from "../server/escrita";
 
 /**
  * Ações que trocam **todos** os dados da conta de uma vez.
  *
  * As duas escrevem só nas linhas do usuário atual: apagam por `userId` e
- * gravam com ele. Nenhuma id de outra conta é alcançável daqui.
+ * gravam com ele, e um lançamento do retrato só aponta para um serviço do
+ * próprio retrato. Nenhum id de outra conta é alcançável daqui.
  *
  * Por que `substituirDados` existe: restaurar é destrutivo, e o app não usa
  * diálogo de confirmação em lugar nenhum (o padrão daqui é agir e oferecer
@@ -124,12 +125,24 @@ export async function substituirDados(retrato) {
   if (!PERMITIDO) return RECUSA;
   return comResultado(async () => {
     const usuario = await requireUser();
+    const servicos = (retrato.servicos ?? []).map(servico);
+    const entradas = (retrato.entradas ?? []).map(entrada);
+    const agendamentos = (retrato.agendamentos ?? []).map(agendamento);
+
+    // Todo lançamento tem que apontar para um serviço do próprio retrato. A
+    // chave estrangeira só garante que o serviço existe: sem isto, um
+    // `servicoId` de outra conta passaria, e a leitura mostraria o nome dele.
+    const doRetrato = new Set(servicos.map((s) => s.id));
+    if (![...entradas, ...agendamentos].every((r) => doRetrato.has(r.servicoId))) {
+      throw new DadoInvalido("Serviço não encontrado.");
+    }
+
     await regravar(usuario.id, {
-      servicos: (retrato.servicos ?? []).map(servico),
-      entradas: (retrato.entradas ?? []).map(entrada),
+      servicos,
+      entradas,
       gastos: (retrato.gastos ?? []).map(gasto),
       materiais: (retrato.materiais ?? []).map(material),
-      agendamentos: (retrato.agendamentos ?? []).map(agendamento),
+      agendamentos,
     });
     return { ok: true };
   });

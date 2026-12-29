@@ -56,10 +56,28 @@ Abra <http://localhost:3000>. Entre em `/login` com `SEED_EMAIL` e
 | `yarn dev` | Servidor de desenvolvimento |
 | `yarn build` | Aplica migrações pendentes e compila |
 | `yarn lint` | ESLint. Roda antes de considerar qualquer coisa pronta |
+| `yarn test` | Vitest: datas, Agenda, bordas de leitura e escrita, isolamento entre contas |
 | `yarn db:migrate` | Aplica migrações (Prisma) |
 | `yarn db:seed` | Recria a conta e os dados de exemplo. Idempotente |
 | `yarn db:studio` | Prisma Studio, para olhar as tabelas |
 | `yarn db:generate` | Regenera o client do Prisma |
+
+### Testes
+
+`yarn test` roda tudo que não precisa de banco: datas e períodos, a geometria
+da Agenda e as bordas de leitura e escrita. Os testes rodam no fuso de São
+Paulo de propósito, porque em UTC um erro de um dia nas datas passaria
+despercebido.
+
+O isolamento entre contas (a conta A tentando mexer nos registros da B por
+cada Server Action) precisa de um Postgres de verdade e fica pulado sem ele:
+
+```bash
+TEST_DATABASE_URL="<branch descartável da Neon>" yarn test
+```
+
+Ele cria e apaga as próprias contas, mas use sempre um branch descartável,
+nunca o `development` compartilhado. A produção é recusada pelo host.
 
 > **Yarn, não npm.** Existe um único `yarn.lock`, e misturar gerenciadores
 > reintroduz divergência de versão sem avisar.
