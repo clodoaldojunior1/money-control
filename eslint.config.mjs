@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worktrees e ferramentas de agente não são código do projeto. Sem isto o
+    // `yarn lint` acusava milhares de problemas alheios.
+    ".claude/**",
+    ".agents/**",
   ]),
 ]);
 

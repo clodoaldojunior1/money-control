@@ -9,6 +9,8 @@ estrutura.**
 ## Essencial
 
 - **Yarn**, não npm: `yarn dev`, `yarn lint`, `yarn build`
+- **Node 24**, fixo em `engines` e no `.nvmrc`, igual ao da Vercel. Localmente
+  o fnm troca sozinho ao entrar na pasta; o Yarn recusa instalar em outra versão
 - **JavaScript**, não TypeScript (decisão explícita do projeto)
 - **MUI v9** para tudo. O design system vive em `src/theme/` — cor nova entra em
   `tokens.js`, nunca hex solto no componente. Hoje não há **nenhum** literal de
@@ -108,6 +110,13 @@ estrutura.**
    captura e vira toast "Sem conexão". Chamar a action solta deixa a exceção
    escapar para o error boundary do Next — a tela "This page couldn't load" é
    **dele**, não do navegador. Ver 5.5.
+13. **O CLI do Prisma ignora a `DATABASE_URL` que você passa.** O
+   `prisma.config.ts` carrega o `.env.local` com `override: true`, então
+   `DATABASE_URL=<produção> yarn prisma migrate status` consulta o
+   `development` e responde "up to date" sobre o banco errado. Para olhar a
+   produção, confira o host (`ep-long-field` é a `production`;
+   `ep-purple-silence` é o `development`) ou consulte sem passar pela config.
+   Na Vercel não acontece: lá não existe `.env.local`.
 
 ## Onde estamos
 
@@ -153,11 +162,12 @@ espera por WhatsApp; **cadastro, cobrança e recuperação de senha ainda não**
 e o design do login/cadastro é o próximo passo. Não reintroduza controles "Em
 breve" nem cadastro antes dos testes de isolamento entre contas.
 
-**A Agenda nova está feita** na branch `Clodoaldo/agenda-ajuste` — plano e
-andamento em [`.claude/PLANO-AGENDA.md`](.claude/PLANO-AGENDA.md), arquitetura
-em 3.8. Semana com linha do tempo, concluir e receber num passo
-(`Entrada.agendamentoId`, migração já aplicada no `development`, **ainda não**
-na `production`) e o FAB como único botão de "novo" em todas as abas. Fora do plano,
+**A Agenda nova está no ar** — plano e andamento em
+[`.claude/PLANO-AGENDA.md`](.claude/PLANO-AGENDA.md), arquitetura em 3.8.
+Semana com linha do tempo, concluir e receber num passo
+(`Entrada.agendamentoId`, migração aplicada na `production` pelo deploy de
+2026-12-15, conferido no banco em 2026-12-28) e o FAB como único botão de
+"novo" em todas as abas. Fora do plano,
 candidatos em 6.4 do ARCHITECTURE:
 
 - **Busca por texto** nas listas — não toca no banco e é o que ela sente no
@@ -170,8 +180,7 @@ candidatos em 6.4 do ARCHITECTURE:
 
 ## Verificação
 
-`yarn eslint src` (o `yarn lint` sozinho varre também `.claude/worktrees/` e
-acusa milhares de problemas que não são do projeto) + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
+`yarn lint` + validar no navegador em viewport mobile (5 abas, tema claro/escuro,
 FAB → sheet → salvar/editar/excluir com desfazer) e conferir o console limpo.
 Salvar, editar e excluir se conferem **no banco**, incluindo a data; o desfazer
 de uma exclusão tem que devolver o mesmo id.

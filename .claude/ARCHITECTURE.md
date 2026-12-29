@@ -350,7 +350,8 @@ de estado nulo nem de flag de "pronto" espalhada pelos componentes. (O
 ### 3.8 A Agenda: dia selecionado, linha do tempo e concluir e receber
 
 Decidido em 2026-12-14 (plano em `.claude/PLANO-AGENDA.md`, desenho no
-`design.pen`).
+`design.pen`, que saiu do repositório em 2026-12-28 e se recupera de
+`858b508`).
 
 **O escopo é o `dia`**, um estado do provider que começa em `hoje` e não mexe
 no `periodo`: olhar a semana que vem não muda o mês das finanças. A faixa da

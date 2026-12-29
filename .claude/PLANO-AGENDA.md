@@ -1,6 +1,7 @@
 # Plano: Agenda nova e o FAB como único "adicionar"
 
-Desenho aprovado em 2026-12-14, no `design.pen` (pasta principal do projeto):
+Desenho aprovado em 2026-12-14, no `design.pen` (saiu do repositório em
+2026-12-28; recupera-se com `git show 858b508:design.pen > design.pen`):
 `Agenda — Com atendimentos` e `Agenda — Concluir e receber`. A
 `Agenda — Mobile` é a réplica do estado atual, para comparação.
 
@@ -16,7 +17,7 @@ inteiro (etapa 1).
 | 1 — FAB único | ✅ |
 | 2 — dia e semana | ✅ |
 | 3 — linha do tempo | ✅ |
-| 4 — concluir e receber | ✅ no `development` (migração `20261214120000_concluir_e_receber`). **Falta**: backup da `production` na Neon e conferir no preview antes da `main` |
+| 4 — concluir e receber | ✅ migração `20261214120000_concluir_e_receber` no `development` e na `production` (aplicada pelo deploy de 2026-12-15, sem o backup prévio; ver PLANO-CICD) |
 | 5 — resumo do dia | ✅ |
 | 6 — acabamento e docs | ✅ ARCHITECTURE 3.6, 3.8 e 5.4 |
 
@@ -153,7 +154,7 @@ recebimento de valor diferente do previsto.
 
 ## Verificação (em toda etapa)
 
-`yarn eslint src`, mais o roteiro do CLAUDE.md em viewport mobile: as 5 abas,
+`yarn lint`, mais o roteiro do CLAUDE.md em viewport mobile: as 5 abas,
 tema claro e escuro, FAB → sheet → salvar/editar/excluir com desfazer,
 console limpo. Salvar e excluir se conferem **no banco**, incluindo a data.
 

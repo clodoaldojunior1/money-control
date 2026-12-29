@@ -19,7 +19,7 @@ projeto não tem nenhum teste.
 
 | Etapa | Estado |
 |---|---|
-| 1 — limpeza | ⬜ |
+| 1 — limpeza | ✅ 2026-12-28 |
 | 2 — testes | ⬜ |
 | 3 — migração fora do build e banco por PR | ⬜ |
 | 4 — segurança | ⬜ |
@@ -37,7 +37,7 @@ projeto não tem nenhum teste.
 | Compatibilidade | **Toda migração funciona com o código do deploy anterior.** Remover ou renomear coluna leva dois deploys: o código para de usar, depois a coluna sai | Entre a migração e o deploy novo, o código antigo segue no ar, e ontem ficou assim por horas |
 | Banco por PR | **Uma branch da Neon por PR**, criada a partir do `development` e apagada no merge | Com todos os previews no mesmo `development`, a migração de uma branch afeta as outras e os testes de isolamento pisam uns nos outros |
 | Backup | **Automático** no merge: branch `backup-AAAA-MM-DD` da `production` antes da migração | O passo que dependia de memória foi justamente o que faltou |
-| Node | **Fixado** em `engines` e `.nvmrc`, igual ao do painel da Vercel | Hoje roda Node 26 local, o README diz "20+" e a Vercel usa outra |
+| Node | **Fixado em 24** em `engines` e `.nvmrc`, igual ao do painel da Vercel. Localmente o fnm troca pelo `.nvmrc` | Rodava Node 26 local, o README dizia "20+" e a Vercel usa 24 |
 
 ## Etapas
 
@@ -57,8 +57,8 @@ segue valendo em cada uma.
   `material-react-table`, `tailwindcss`, `@tailwindcss/postcss` e o
   `postcss.config.mjs`, que não serve a nenhum CSS
 - Arquivos versionados por engano: `generated.png`, `.neon`, `.agents/`,
-  `skills-lock.json`, `.claude/launch.json`. O `design.pen` **fica** (é o
-  design aprovado), mas decidido, não por acaso
+  `skills-lock.json`, `.claude/launch.json`. O `design.pen` acabou saindo
+  também, por decisão do dono (commit `delete pen`); recupera-se de `858b508`
 - README: nome Nico, produto aberto ao público, Node fixo, como rodar os testes
   (depois da etapa 2)
 - Docs: as três frases que ainda dizem que a migração `concluir_e_receber` não
@@ -67,6 +67,24 @@ segue valendo em cada uma.
 **Pronto quando:** `yarn install && yarn lint && yarn build` passa do zero,
 num clone limpo, sem acesso a `fonts.googleapis.com`, e as 5 abas aparecem
 iguais nos dois temas.
+
+**Feito em 2026-12-28:**
+
+- `yarn install --frozen-lockfile`, `yarn lint` e `next build` passam no
+  Node 24, e o build não tem nenhuma referência ao Google Fonts
+- A Nunito saiu do Google Fonts como o mesmo arquivo que ele serve (variável,
+  400 a 800, subconjunto latin), com a licença OFL ao lado. A landing e o login
+  saíram idênticos ao build anterior na captura de tela. As abas usam a mesma
+  fonte pela mesma variável `--font-app`
+- Os arquivos de agente e da CLI da Neon saíram do git mas ficam na máquina,
+  agora no `.gitignore`
+- O README ganhou "como rodar os testes" na etapa 2, quando eles existirem
+- Achado no caminho: o `prisma.config.ts` sobrescreve a `DATABASE_URL` com o
+  `.env.local` (armadilha 13 do CLAUDE.md). Vale tratar na etapa 3, quando a
+  migração ganhar passo próprio
+- Achado no clone limpo: o `next build` exige `DATABASE_URL` e
+  `AUTH_SECRET` definidas, mesmo sem conectar (o client do Prisma valida ao
+  ser importado). Com valores falsos ele passa. A etapa 6 roda o build assim
 
 ### Etapa 2 — testes  ·  sem schema
 

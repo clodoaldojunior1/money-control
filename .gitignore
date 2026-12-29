@@ -44,3 +44,10 @@ next-env.d.ts
 
 # study
 /estudos
+
+# ferramentas locais de agente e da CLI da Neon: cada máquina tem as suas
+/.agents/
+/skills-lock.json
+/.neon
+/.claude/launch.json
+/.claude/worktrees/

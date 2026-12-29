@@ -1,17 +1,24 @@
-# money-control — Lash Studio
+# Nico
 
 PWA de gestão financeira e operacional para **lash designers**: faturamento,
 gastos, materiais em estoque e agenda de atendimentos, tudo recortado por mês.
 Desenhado para o celular primeiro.
 
-O app é de uma conta só, da dona do studio. Não há cadastro aberto.
+O Nico vai ser aberto ao público e pago (30 dias grátis, depois R$ 29,90/mês).
+Hoje a landing recebe a lista de espera pelo WhatsApp. Cadastro, cobrança e
+recuperação de senha ainda não existem: as contas são criadas pelo seed.
 
 ---
 
 ## Como rodar
 
-Precisa de **Node 20+**, **Yarn** e uma string de conexão Postgres (o projeto
-usa [Neon](https://neon.tech), mas qualquer Postgres serve para desenvolver).
+Precisa de **Node 24** (fixo no `.nvmrc` e em `engines`, igual ao da Vercel;
+o Yarn recusa instalar em outra versão), **Yarn** e uma string de conexão
+Postgres (o projeto usa [Neon](https://neon.tech), mas qualquer Postgres serve
+para desenvolver).
+
+Com o [fnm](https://github.com/Schniz/fnm), `fnm use` na pasta troca para a
+versão certa, ou sozinho ao entrar nela com `--use-on-cd`.
 
 ```bash
 yarn install
@@ -48,7 +55,7 @@ Abra <http://localhost:3000>. Entre em `/login` com `SEED_EMAIL` e
 |---|---|
 | `yarn dev` | Servidor de desenvolvimento |
 | `yarn build` | Aplica migrações pendentes e compila |
-| `yarn lint` | ESLint — roda antes de considerar qualquer coisa pronta |
+| `yarn lint` | ESLint. Roda antes de considerar qualquer coisa pronta |
 | `yarn db:migrate` | Aplica migrações (Prisma) |
 | `yarn db:seed` | Recria a conta e os dados de exemplo. Idempotente |
 | `yarn db:studio` | Prisma Studio, para olhar as tabelas |
@@ -80,8 +87,9 @@ requisição → proxy.js (sessão?) → page.jsx (Server, busca no banco)
 | Sessão | Auth.js v5, credenciais, JWT, hash `bcryptjs` |
 | Linguagem | JavaScript — **não** TypeScript, por decisão |
 
-Duas telas: `/login` e `/app` (`/` só redireciona para uma das duas). Dentro de `/app`
-as cinco abas trocam por estado, não por navegação.
+Três rotas: `/` (a landing pública), `/login` e `/app`. Quem já tem sessão
+vai de `/` direto para `/app`. Dentro de `/app` as cinco abas trocam por
+estado, não por navegação.
 
 ```
 src/
@@ -95,7 +103,7 @@ src/
 ├── theme/        design system: tokens, tema, variantes
 ├── lib/          períodos e datas, cliente Prisma
 ├── data/         listas de domínio
-└── components/   onboarding/ (telas públicas) e lash-studio/ (o app)
+└── components/   landing/ e onboarding/ (telas públicas), lash-studio/ (o app), pwa/
 ```
 
 ---
@@ -127,6 +135,8 @@ em outro lugar, e vale ler antes de mexer na estrutura:
 | 4 | Autenticação (Auth.js v5) | ✅ |
 | 5 | Deploy na Vercel | ✅ |
 
-O que ficou conscientemente de fora — "manter conectada", recuperação de
-senha, login com Google, persistência do tema, PWA instalável — está listado
-com os motivos em **6.4** do ARCHITECTURE.
+Depois delas entraram o catálogo de serviços, Configurações, o PWA instalável
+e a Agenda nova. Agora o trabalho é fechar o sistema e montar a pipeline de
+CI/CD, etapa por etapa, em [`.claude/PLANO-CICD.md`](.claude/PLANO-CICD.md).
+O que ficou conscientemente de fora está listado com os motivos em **6.4** do
+ARCHITECTURE.
